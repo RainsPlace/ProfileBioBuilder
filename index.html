@@ -380,6 +380,7 @@ let expanded = new Set();
 let activeTab = 'preview';
 let _preTourBlocks = null;
 let _preTourNid = 1;
+let _userEditedDuringTour = false;
 // IMAGE LIBRARY vars (libCache, libTarget, libFolder) — removed for public release
 
 // ============================================================
@@ -659,6 +660,7 @@ function toggleBlock(id) {
 }
 
 function addBlock(type) {
+  if(_preTourBlocks !== null) _userEditedDuringTour = true;
   const b = mkBlock(type);
   blocks.push(b);
   expanded.add(b.id);
@@ -673,6 +675,7 @@ function addBlock(type) {
 
 function removeBlock(id) {
   if(!confirm('Remove this block?')) return;
+  if(_preTourBlocks !== null) _userEditedDuringTour = true;
   blocks = blocks.filter(b => b.id !== id);
   expanded.delete(id);
   renderEditor();
@@ -683,6 +686,7 @@ function moveBlock(id, dir) {
   const i = blocks.findIndex(b => b.id === id);
   const ni = i + dir;
   if(ni < 0 || ni >= blocks.length) return;
+  if(_preTourBlocks !== null) _userEditedDuringTour = true;
   [blocks[i], blocks[ni]] = [blocks[ni], blocks[i]];
   renderEditor();
   renderPreview();
@@ -691,6 +695,7 @@ function moveBlock(id, dir) {
 function upd(id, field, val) {
   const b = blocks.find(b => b.id === id);
   if(!b) return;
+  if(_preTourBlocks !== null) _userEditedDuringTour = true;
   b[field] = val;
   renderPreview();
   const pt = document.querySelector(`#bc-${id} .block-preview-text`);
@@ -729,6 +734,7 @@ function updCh(id, field, val) {
 function applyPreset(id, pi) {
   const b = blocks.find(b => b.id === id);
   if(!b) return;
+  if(_preTourBlocks !== null) _userEditedDuringTour = true;
   const p = PRESETS[pi];
   if(b.type === 'text') {
     b.color = p.a;
@@ -1196,6 +1202,7 @@ function startTour() {
 }
 
 function tourGo(idx) {
+  _userEditedDuringTour = false;
   if(TOUR_TIMER) { clearTimeout(TOUR_TIMER); TOUR_TIMER = null; }
   if(TOUR_PANEL_TIMER) { clearTimeout(TOUR_PANEL_TIMER); TOUR_PANEL_TIMER = null; }
   if(window.speechSynthesis) window.speechSynthesis.cancel();
@@ -1233,7 +1240,7 @@ function tourSpeak(idx) {
 }
 
 function tourNext() {
-  if(TOUR_CUR >= TOUR_STEPS.length - 1) { tourStop(); return; }
+  if(TOUR_CUR >= TOUR_STEPS.length - 1) { tourClose(); return; }
   TOUR_ACTIVE = true; TOUR_PAUSED = false;
   tourGo(TOUR_CUR + 1);
 }
@@ -1282,11 +1289,14 @@ function tourClose() {
   tourHidePointer();
   document.getElementById('tour-bar').style.display = 'none';
   document.getElementById('tour-mini').style.display = 'none';
-  // Restore editor to pre-tour state (empty on first use; user's content if they had any)
-  blocks = _preTourBlocks !== null ? _preTourBlocks : [];
-  nid = _preTourNid;
-  expanded.clear();
+  // Keep current blocks if user edited during pause; otherwise restore pre-tour state
+  if(!_userEditedDuringTour) {
+    blocks = _preTourBlocks !== null ? _preTourBlocks : [];
+    nid = _preTourNid;
+    expanded.clear();
+  }
   _preTourBlocks = null;
+  _userEditedDuringTour = false;
   renderEditor(); renderPreview();
 }
 
