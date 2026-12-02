@@ -306,8 +306,12 @@ const PRESETS = [
 // ============================================================
 // FACTORY
 // ============================================================
+const TEXT_FIELDS = new Set(['eyebrow','body','footer','label','title','subtitle','footerLabel','footerText','text','header','quote','attribution','headline','imageAlt']);
+
 function mkBlock(type) {
-  return { id: nid++, type, ...JSON.parse(JSON.stringify(BT[type].def)) };
+  const def = JSON.parse(JSON.stringify(BT[type].def));
+  TEXT_FIELDS.forEach(f => { if(f in def) def[f] = ''; });
+  return { id: nid++, type, ...def };
 }
 
 // ============================================================
@@ -368,17 +372,17 @@ function blockForm(b) {
   switch(b.type) {
     case 'banner':
       h += fi('Eyebrow / Header Label','eyebrow',b.id,b.eyebrow,'text','e.g. PRIVATE LEAGUE ORGANIZER');
-      h += fi('Body Text','body',b.id,b.body,'textarea','Main bio paragraph...');
+      h += fi('Body Text','body',b.id,b.body,'textarea','Tell people who you are on Replay Poker...');
       h += fi('Footer Label','footer',b.id,b.footer,'text','e.g. SUBTITLE HERE');
       h += colorBox(b,['accent','bg','textColor']);
       break;
     case 'card':
       h += fi('Eyebrow Label','label',b.id,b.label,'text','e.g. LEAGUE 1 — NORDIC WARRIORS');
       h += imgFi('Card Image (optional)','imageUrl','imageAlt',b.id,b.imageUrl,b.imageAlt);
-      h += fi('Title','title',b.id,b.title,'text','Card title');
+      h += fi('Title','title',b.id,b.title,'text','e.g. No-Limit Hold\'em');
       h += fi('Subtitle','subtitle',b.id,b.subtitle,'text','e.g. Individual Points League — 20,000 Chips');
-      h += fi('Body Text','body',b.id,b.body,'textarea','Description...');
-      h += `<div class="row2">${fi('Footer Label','footerLabel',b.id,b.footerLabel,'text','e.g. Schedule:')}${fi('Footer Text','footerText',b.id,b.footerText,'text','Details here')}</div>`;
+      h += fi('Body Text','body',b.id,b.body,'textarea','Write your content here...');
+      h += `<div class="row2">${fi('Footer Label','footerLabel',b.id,b.footerLabel,'text','e.g. Schedule:')}${fi('Footer Text','footerText',b.id,b.footerText,'text','e.g. Mon, Wed, Fri 9pm EST')}</div>`;
       h += colorBox(b,['accent','bg','titleColor','textColor']);
       break;
     case 'divider':
@@ -395,7 +399,7 @@ function blockForm(b) {
       break;
     case 'quote':
       h += fi('Header Label','header',b.id,b.header,'text','e.g. A WORD OF ADVICE');
-      h += fi('Quote Text','quote',b.id,b.quote,'textarea','Your quote...');
+      h += fi('Quote Text','quote',b.id,b.quote,'textarea','Your quote or motto goes here...');
       h += fi('Attribution','attribution',b.id,b.attribution,'text','e.g. — YourUsername');
       h += colorBox(b,['accent','bg','textColor']);
       break;
