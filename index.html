@@ -321,6 +321,7 @@ select.fi{cursor:pointer}
         <div class="inst-brow"><span class="inst-brow-icon">🃏</span><div class="inst-brow-txt"><strong>Card</strong> — Content section with an optional image, a title, subtitle, body paragraph, and a footer label + text. Use cards to highlight each league you play in, your stats, or any section you want to stand out.</div></div>
         <div class="inst-brow"><span class="inst-brow-icon">━</span><div class="inst-brow-txt"><strong>Divider</strong> — Horizontal separator with a centered text label. Labels sections — for example: MY LEAGUES or ABOUT ME.</div></div>
         <div class="inst-brow"><span class="inst-brow-icon">👤</span><div class="inst-brow-txt"><strong>Avatar</strong> — Circular image on the left with an eyebrow label, headline, and body text on the right. Great as a personal introduction block.</div></div>
+        <div class="inst-brow"><span class="inst-brow-icon">🖼</span><div class="inst-brow-txt"><strong>Image</strong> — Standalone image with shape options: Rounded Rectangle, Square, Circle, or Full Width. Add an optional caption. Good for action shots, trophy screenshots, or any image you want to display on its own.</div></div>
         <div class="inst-brow"><span class="inst-brow-icon">💬</span><div class="inst-brow-txt"><strong>Quote</strong> — Styled quote with a header label, italic quote text, and an attribution line. Makes a strong, memorable closing block.</div></div>
         <div class="inst-brow"><span class="inst-brow-icon">¶</span><div class="inst-brow-txt"><strong>Text</strong> — Single styled line. Control size, color, alignment, bold, italic, uppercase, and letter spacing independently.</div></div>
       </div>
@@ -352,7 +353,7 @@ select.fi{cursor:pointer}
           <li><strong>GitHub (raw links)</strong> — URL must start with <code>raw.githubusercontent.com</code>, not the regular GitHub page URL</li>
           <li><strong>Imgur</strong> — images at <code>i.imgur.com</code> allow hotlinking and work reliably</li>
         </ul>
-        <p>Avoid random website images and social media — most block hotlinking even if the image appears in this preview.</p>
+        <p>Social media images almost always block hotlinking. <strong>Google Images</strong> links may sometimes work — right-click an image → <em>Open image in new tab</em> and copy that URL (it should end in .jpg or .png, not point to google.com). Results are unpredictable, so test before you finalize. When in doubt, re-upload to Imgur for a guaranteed-working URL.</p>
       </div>
       <div class="inst-sec">
         <div class="inst-sec-title">About Colors</div>
@@ -401,6 +402,11 @@ const BT = {
     desc:'Circular profile image with eyebrow label, headline, and body text',
     def:{ imageUrl:'', imageAlt:'', eyebrow:'ABOUT ME', headline:'Your Headline Here', body:'Tell people a little about yourself.', size:'110', accent:'#c9a84c', headlineColor:'#ffffff', textColor:'#cce0ea' }
   },
+  image: {
+    label:'Image', icon:'🖼',
+    desc:'Standalone image — circle, square, rounded, or full-width with optional caption',
+    def:{ imageUrl:'', imageAlt:'', caption:'', size:'200', shape:'rounded', align:'center', accent:'#c9a84c', captionColor:'#aaaaaa' }
+  },
   quote: {
     label:'Quote', icon:'💬',
     desc:'Quote box with header label, italic quote text, and attribution',
@@ -434,7 +440,7 @@ const PRESETS = [
 // ============================================================
 // FACTORY
 // ============================================================
-const TEXT_FIELDS = new Set(['eyebrow','body','footer','label','title','subtitle','footerLabel','footerText','text','header','quote','attribution','headline','imageAlt']);
+const TEXT_FIELDS = new Set(['eyebrow','body','footer','label','title','subtitle','footerLabel','footerText','text','header','quote','attribution','headline','imageAlt','caption']);
 
 function mkBlock(type) {
   const def = JSON.parse(JSON.stringify(BT[type].def));
@@ -481,6 +487,7 @@ function previewText(b) {
     case 'card':    return b.title || b.label || 'Card';
     case 'divider': return b.text || 'Divider';
     case 'avatar':  return b.headline || b.eyebrow || 'Avatar';
+    case 'image':   return b.caption || (b.imageUrl ? 'Image' : 'Image (no URL set)');
     case 'quote':   return b.quote ? ('"' + b.quote.slice(0,45) + (b.quote.length>45?'…':'"')) : 'Quote';
     case 'text':    return b.text || 'Text';
     default:        return 'Block';
@@ -524,6 +531,28 @@ function blockForm(b) {
       h += fi('Headline','headline',b.id,b.headline,'text','e.g. Grandfather — Craftsman — Poker Lifer');
       h += fi('Body Text','body',b.id,b.body,'textarea','Tell people about yourself...');
       h += colorBox(b,['accent','headlineColor','textColor']);
+      break;
+    case 'image':
+      h += imgFi('Image','imageUrl','imageAlt',b.id,b.imageUrl,b.imageAlt);
+      h += `<div class="row2">
+        <div class="fg"><label class="fl">Shape</label>
+          <select class="fi" onchange="upd(${b.id},'shape',this.value)">
+            <option value="rounded"${b.shape==='rounded'?' selected':''}>Rounded Rectangle</option>
+            <option value="square"${b.shape==='square'?' selected':''}>Square</option>
+            <option value="circle"${b.shape==='circle'?' selected':''}>Circle</option>
+            <option value="wide"${b.shape==='wide'?' selected':''}>Full Width</option>
+          </select></div>
+        <div class="fg"><label class="fl">Size (px)</label>
+          <input type="number" class="fi" value="${ea(b.size||'200')}" placeholder="200" oninput="upd(${b.id},'size',this.value)"></div>
+      </div>`;
+      h += `<div class="fg"><label class="fl">Alignment</label>
+        <select class="fi" onchange="upd(${b.id},'align',this.value)">
+          <option value="center"${b.align==='center'?' selected':''}>Center</option>
+          <option value="left"${b.align==='left'?' selected':''}>Left</option>
+          <option value="right"${b.align==='right'?' selected':''}>Right</option>
+        </select></div>`;
+      h += fi('Caption (optional)','caption',b.id,b.caption,'text','e.g. Final table, October 2026');
+      h += colorBox(b,['accent','captionColor']);
       break;
     case 'quote':
       h += fi('Header Label','header',b.id,b.header,'text','e.g. A WORD OF ADVICE');
@@ -585,8 +614,10 @@ function imgFi(label, urlF, altF, bid, urlV, altV) {
         <strong style="color:#8aaabb">Replay Poker forums</strong> — right-click any image in a forum post → <em>Copy image address</em>. These are the most reliable since they're on the same platform.<br><br>
         <strong style="color:#8aaabb">GitHub (raw links)</strong> — navigate to an image file on GitHub, right-click it → <em>Copy image address</em>. The URL must start with <code>raw.githubusercontent.com</code> — not the regular GitHub page URL.<br><br>
         <strong style="color:#8aaabb">Imgur</strong> — images hosted at <code>i.imgur.com</code> allow hotlinking and work reliably in bios.
-        <div class="hp-title">❌ Avoid</div>
-        Random website images, Google Images results, and social media images (Instagram, Facebook, Twitter/X) almost always break in the actual bio due to hotlink protection, even if they appear in this preview.
+        <div class="hp-title">❌ Avoid / Use With Caution</div>
+        Social media images (Instagram, Facebook, Twitter/X) almost always break due to hotlink protection.<br><br>
+        <strong style="color:#8aaabb">Google Images:</strong> Some links may work — but only if the URL points directly to the image file (ending in .jpg, .png, etc.), not to google.com itself. Right-click an image in Google Images → <em>Open image in new tab</em>, then copy that URL. Results are unpredictable, so test it before finalizing your bio.<br><br>
+        Random website images are generally unreliable. When in doubt, re-upload to Imgur first.
       </div>
       <div class="img-prev-row${hasImg?' show':''}" id="ip-${bid}-${urlF}">
         <img src="${ea(urlV||'')}" id="it-${bid}-${urlF}" alt="Preview" onerror="document.getElementById('ip-${bid}-${urlF}').classList.remove('show')">
@@ -598,7 +629,7 @@ function imgFi(label, urlF, altF, bid, urlV, altV) {
   </div>`;
 }
 
-const CLB = { accent:'Accent / Border', bg:'Background', textColor:'Body Text', titleColor:'Title', headlineColor:'Headline', color:'Text Color' };
+const CLB = { accent:'Accent / Border', bg:'Background', textColor:'Body Text', titleColor:'Title', headlineColor:'Headline', color:'Text Color', captionColor:'Caption Text' };
 
 function colorBox(b, fields) {
   let h = `<div class="colors-box"><div class="colors-title">Colors</div>
@@ -728,6 +759,7 @@ function htmlBlock(b) {
     case 'card':    return htmlCard(b);
     case 'divider': return htmlDivider(b);
     case 'avatar':  return htmlAvatar(b);
+    case 'image':   return htmlImage(b);
     case 'quote':   return htmlQuote(b);
     case 'text':    return htmlText(b);
     default:        return '';
@@ -766,6 +798,20 @@ function htmlAvatar(b) {
   return `${img}<p style="font-size:10px;letter-spacing:4px;color:${b.accent};font-weight:bold;margin:4px 0 2px;padding:0;text-align:center;text-transform:uppercase">${b.eyebrow}</p>
 <p style="font-size:18px;font-weight:bold;color:${b.headlineColor};margin:0 0 4px;padding:0;text-align:center">${b.headline}</p>
 <p style="font-size:15px;line-height:1.6;color:${b.textColor};text-align:center;margin:0 0 8px;padding:0">${nl(b.body)}</p>`;
+}
+
+function htmlImage(b) {
+  if(!b.imageUrl) return '';
+  const sz = parseInt(b.size)||200;
+  let styles;
+  if(b.shape === 'wide') {
+    styles = `display:block;width:100%;height:auto;border-radius:6px;border:3px solid ${b.accent}`;
+  } else {
+    const br = b.shape === 'circle' ? `${Math.round(sz/2)}px` : b.shape === 'square' ? '0' : '10px';
+    styles = `display:inline-block;width:${sz}px;height:${sz}px;object-fit:cover;border-radius:${br};border:3px solid ${b.accent}`;
+  }
+  const caption = b.caption ? `\n<p style="font-size:12px;color:${b.captionColor||'#aaaaaa'};text-align:${b.align||'center'};margin:2px 0 8px;font-style:italic">${b.caption}</p>` : '';
+  return `<p style="text-align:${b.align||'center'};margin:6px 0 2px;padding:0;line-height:normal"><img src="${b.imageUrl}" alt="${b.imageAlt||''}" style="${styles}"></p>${caption}`;
 }
 
 function htmlQuote(b) {
@@ -998,7 +1044,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Avatar Block',
-    speech: "The Avatar block places a circular profile image on the left side with styled text on the right — you can see the layout in the form here. It has an eyebrow label, a large bold headline, and a body paragraph. If you have an image URL from Replay forums, GitHub, or Imgur, paste it in. If you skip the image entirely, the text section still looks great on its own. This block works especially well as a personal introduction block near the top of your bio.",
+    speech: "The Avatar block places a circular image on the left with styled text on the right — an eyebrow label, bold headline, and body paragraph. For image URLs, Replay Poker forums, GitHub raw links, and Imgur are the most reliable sources. Some Google Images links also work — right-click an image, choose Open Image in New Tab, then copy that address. The URL should end in dot J-P-G or dot P-N-G, not point to google dot com. Results with Google Images can be unpredictable, so test it. If you want a rectangular or square image instead of circular, use the Image block — that's a separate block type with shape options including rounded rectangle, square, circle, and full width. And if you skip the image entirely in the Avatar block, the text side still looks great on its own.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b = demoAdd('avatar');
