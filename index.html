@@ -89,8 +89,6 @@ select.fi{cursor:pointer}
 .img-wrap{display:flex;flex-direction:column;gap:6px}
 .img-url-row{display:flex;gap:6px}
 .img-url-row .fi{flex:1}
-.btn-browse{background:#1e1e30;border:1px solid #3a3a5a;color:#8888bb;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap;flex-shrink:0}
-.btn-browse:hover{background:#252545;border-color:#6666aa}
 .img-prev-row{display:none;align-items:center;gap:8px;padding:6px;background:#181818;border:1px solid #2a2a2a;border-radius:4px}
 .img-prev-row.show{display:flex}
 .img-prev-row img{width:56px;height:56px;object-fit:cover;border-radius:3px;border:1px solid #333;flex-shrink:0}
@@ -144,20 +142,7 @@ select.fi{cursor:pointer}
 .bt-option .name{font-size:13px;font-weight:bold;color:#ddd;margin-bottom:3px}
 .bt-option .desc{font-size:11px;color:#555;line-height:1.4}
 
-/* IMAGE LIBRARY MODAL */
-.lib-box{width:580px}
-.lib-search-row{display:flex;gap:8px;margin-bottom:10px;flex-shrink:0}
-.lib-search{flex:1;background:#181818;border:1px solid #333;color:#ddd;padding:7px 10px;border-radius:4px;font-size:13px;outline:none}
-.lib-search:focus{border-color:#c9a84c}
-.lib-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;overflow-y:auto;flex:1;min-height:200px;max-height:420px;padding-right:4px}
-.lib-item{cursor:pointer;border:2px solid transparent;border-radius:4px;overflow:hidden;aspect-ratio:1;background:#1a1a1a}
-.lib-item:hover{border-color:#c9a84c}
-.lib-item img{width:100%;height:100%;object-fit:cover;display:block}
-.lib-loading{color:#555;font-size:13px;text-align:center;padding:30px;grid-column:1/-1}
-.lib-folder-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;flex-shrink:0}
-.lib-folder-tab{background:#1e1e1e;border:1px solid #333;color:#777;padding:3px 10px;border-radius:12px;cursor:pointer;font-size:11px}
-.lib-folder-tab:hover{background:#252525;color:#aaa;border-color:#555}
-.lib-folder-tab.active{background:#262010;border-color:#c9a84c;color:#c9a84c}
+/* IMAGE LIBRARY MODAL — removed for public release; re-add when a public-facing image source is ready */
 
 /* SCROLLBAR */
 ::-webkit-scrollbar{width:5px;height:5px}
@@ -233,17 +218,7 @@ select.fi{cursor:pointer}
   </div>
 </div>
 
-<!-- IMAGE LIBRARY MODAL -->
-<div class="modal-overlay" id="lib-modal" onclick="if(event.target===this)closeLibModal()">
-  <div class="modal-box lib-box">
-    <div class="modal-title">🖼 Browse Image Library</div>
-    <div class="lib-search-row">
-      <input class="lib-search" id="lib-search" placeholder="Search images by name or folder..." oninput="filterLib()">
-    </div>
-    <div class="lib-folder-tabs" id="lib-folders"></div>
-    <div class="lib-grid" id="lib-grid"><div class="lib-loading">Loading...</div></div>
-    <div class="modal-foot"><button class="btn-cancel" onclick="closeLibModal()">Cancel</button></div>
-  </div>
+<!-- IMAGE LIBRARY MODAL — removed for public release; re-add when a public-facing image source is ready -->
 </div>
 
 <script>
@@ -254,9 +229,7 @@ let blocks = [];
 let nid = 1;
 let expanded = new Set();
 let activeTab = 'preview';
-let libCache = null;      // [{name, path, url, folder}]
-let libTarget = null;     // {bid, field}
-let libFolder = 'All';
+// IMAGE LIBRARY vars (libCache, libTarget, libFolder) — removed for public release
 
 // ============================================================
 // BLOCK TYPE DEFINITIONS
@@ -457,7 +430,6 @@ function imgFi(label, urlF, altF, bid, urlV, altV) {
     <div class="img-wrap">
       <div class="img-url-row">
         <input type="text" class="fi" id="iu-${bid}-${urlF}" value="${ea(urlV||'')}" placeholder="Paste image URL..." oninput="updImg(${bid},'${urlF}',this.value)">
-        <button class="btn-browse" onclick="openLib(${bid},'${urlF}')">🖼 Browse</button>
         <button class="img-help-btn" id="ihb-${bid}-${urlF}" onclick="event.stopPropagation();toggleImgHelp('${bid}-${urlF}')" title="How to get an image URL">?</button>
       </div>
       <div class="img-help-panel" id="ih-${bid}-${urlF}">
@@ -467,8 +439,6 @@ function imgFi(label, urlF, altF, bid, urlV, altV) {
         <strong style="color:#8aaabb">Replay Poker forums</strong> — right-click any image in a forum post → <em>Copy image address</em>. These are the most reliable since they're on the same platform.<br><br>
         <strong style="color:#8aaabb">GitHub (raw links)</strong> — navigate to an image file on GitHub, right-click it → <em>Copy image address</em>. The URL must start with <code>raw.githubusercontent.com</code> — not the regular GitHub page URL.<br><br>
         <strong style="color:#8aaabb">Imgur</strong> — images hosted at <code>i.imgur.com</code> allow hotlinking and work reliably in bios.
-        <div class="hp-title">🖼 Browse the image library</div>
-        Click <em>🖼 Browse</em> to pick from league and avatar images in the RainsPlace/ImageSpace GitHub repository — all hosted on raw.githubusercontent.com and guaranteed to work.
         <div class="hp-title">❌ Avoid</div>
         Random website images, Google Images results, and social media images (Instagram, Facebook, Twitter/X) almost always break in the actual bio due to hotlink protection, even if they appear in this preview.
       </div>
@@ -745,103 +715,8 @@ function closeAddModal() {
   document.getElementById('add-modal').classList.remove('open');
 }
 
-// ============================================================
-// IMAGE LIBRARY MODAL
-// ============================================================
-let libAllImages = [];
-let libCurrentFolder = 'All';
-
-async function openLib(bid, field) {
-  libTarget = { bid, field };
-  libCurrentFolder = 'All';
-  document.getElementById('lib-modal').classList.add('open');
-  document.getElementById('lib-search').value = '';
-
-  if(libCache) { renderLibGrid(libCache); buildFolderTabs(libCache); return; }
-
-  document.getElementById('lib-grid').innerHTML = '<div class="lib-loading">Fetching images from GitHub...</div>';
-  document.getElementById('lib-folders').innerHTML = '';
-
-  try {
-    const imgs = await fetchLibImages('RainsPlace','ImageSpace');
-    libCache = imgs;
-    libAllImages = imgs;
-    buildFolderTabs(imgs);
-    renderLibGrid(imgs);
-  } catch(e) {
-    document.getElementById('lib-grid').innerHTML = `<div class="lib-loading" style="color:#a44">Could not load image library.<br><small>${e.message}</small><br><br>Paste an image URL directly instead.</div>`;
-  }
-}
-
-async function fetchLibImages(owner, repo) {
-  const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
-  if(!r.ok) throw new Error(`GitHub API ${r.status}`);
-  const items = await r.json();
-
-  const rootImgs = items
-    .filter(i => i.type==='file' && /\.(png|jpg|jpeg|gif|webp)$/i.test(i.name))
-    .map(i => ({ name:i.name, path:i.path, url:i.download_url, folder:'Root' }));
-
-  const dirs = items.filter(i => i.type==='dir');
-  const subResults = await Promise.allSettled(dirs.map(async d => {
-    const r2 = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodeURIComponent(d.path)}`);
-    if(!r2.ok) return [];
-    const sub = await r2.json();
-    return sub
-      .filter(i => i.type==='file' && /\.(png|jpg|jpeg|gif|webp)$/i.test(i.name))
-      .map(i => ({ name:i.name, path:i.path, url:i.download_url, folder:d.name }));
-  }));
-
-  return [...rootImgs, ...subResults.filter(r=>r.status==='fulfilled').flatMap(r=>r.value)];
-}
-
-function buildFolderTabs(imgs) {
-  const folders = ['All', ...new Set(imgs.map(i=>i.folder).filter(f=>f!=='Root'))].sort();
-  document.getElementById('lib-folders').innerHTML = folders.map(f =>
-    `<div class="lib-folder-tab${f===libCurrentFolder?' active':''}" onclick="setLibFolder('${f.replace(/'/g,"\\'")}')">${f}</div>`
-  ).join('');
-}
-
-function setLibFolder(f) {
-  libCurrentFolder = f;
-  buildFolderTabs(libCache);
-  filterLib();
-}
-
-function filterLib() {
-  if(!libCache) return;
-  const q = document.getElementById('lib-search').value.toLowerCase();
-  let imgs = libCache;
-  if(libCurrentFolder !== 'All') imgs = imgs.filter(i => i.folder === libCurrentFolder);
-  if(q) imgs = imgs.filter(i => i.name.toLowerCase().includes(q) || i.path.toLowerCase().includes(q));
-  renderLibGrid(imgs);
-}
-
-function renderLibGrid(imgs) {
-  const g = document.getElementById('lib-grid');
-  if(!imgs.length) { g.innerHTML = '<div class="lib-loading">No images match.</div>'; return; }
-  g.innerHTML = imgs.map(img =>
-    `<div class="lib-item" onclick="pickLibImg('${img.url.replace(/'/g,"\\'")}')" title="${ea(img.name)}">
-      <img src="${ea(img.url)}" alt="${ea(img.name)}" loading="lazy" onerror="this.parentElement.style.display='none'">
-    </div>`
-  ).join('');
-}
-
-function pickLibImg(url) {
-  if(!libTarget) return;
-  const { bid, field } = libTarget;
-  const b = blocks.find(b => b.id === bid);
-  if(b) b[field] = url;
-  const inp = document.getElementById(`iu-${bid}-${field}`);
-  if(inp) inp.value = url;
-  updImg(bid, field, url);
-  renderPreview();
-  closeLibModal();
-}
-
-function closeLibModal() {
-  document.getElementById('lib-modal').classList.remove('open');
-}
+// IMAGE LIBRARY MODAL — removed for public release; re-add when a public-facing image source is ready
+// (was: openLib, fetchLibImages, buildFolderTabs, setLibFolder, filterLib, renderLibGrid, pickLibImg, closeLibModal)
 
 // ============================================================
 // LOAD EXAMPLE
@@ -942,7 +817,7 @@ function eh(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function ea(s){ return String(s??'').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
 document.addEventListener('keydown', e => {
-  if(e.key==='Escape'){ closeAddModal(); closeLibModal(); closeSwPicker(); }
+  if(e.key==='Escape'){ closeAddModal(); closeSwPicker(); }
 });
 
 // ============================================================
