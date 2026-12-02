@@ -233,7 +233,7 @@ select.fi{cursor:pointer}
 <div id="tour-bar">
   <div class="tour-row1">
     <span style="font-size:15px;flex-shrink:0">🎧</span>
-    <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 19</span>
+    <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 20</span>
     <span class="tour-title-lbl" id="tour-title-lbl">Welcome</span>
     <button class="tour-cbtn" id="tour-prev-btn" onclick="tourPrev()" title="Previous" disabled>&#9664;</button>
     <button class="tour-cbtn" id="tour-pause-btn" onclick="tourPause()" title="Pause / Resume">&#9646;&#9646;</button>
@@ -245,7 +245,7 @@ select.fi{cursor:pointer}
 </div>
 
 <div id="tour-mini">
-  <span class="tm-label">🎧 Tour paused &mdash; <strong>Step <span id="tm-step">1</span> of <span id="tm-total">19</span></strong>: <span id="tm-title"></span></span>
+  <span class="tm-label">🎧 Tour paused &mdash; <strong>Step <span id="tm-step">1</span> of <span id="tm-total">20</span></strong>: <span id="tm-title"></span></span>
   <button class="tm-btn" id="tm-prev-btn" onclick="tourMiniNav(-1)" title="Previous step" disabled>&#9664; Prev</button>
   <button class="tm-btn tm-resume" onclick="tourResume()" title="Resume audio for this step">&#9654; Resume</button>
   <button class="tm-btn" onclick="tourReplay()" title="Replay this step from the start">&#8635; Replay</button>
@@ -1044,13 +1044,25 @@ const TOUR_STEPS = [
   },
   {
     title: 'Avatar Block',
-    speech: "The Avatar block places a circular image on the left with styled text on the right — an eyebrow label, bold headline, and body paragraph. For image URLs, Replay Poker forums, GitHub raw links, and Imgur are the most reliable sources. Some Google Images links also work — right-click an image, choose Open Image in New Tab, then copy that address. The URL should end in dot J-P-G or dot P-N-G, not point to google dot com. Results with Google Images can be unpredictable, so test it. If you want a rectangular or square image instead of circular, use the Image block — that's a separate block type with shape options including rounded rectangle, square, circle, and full width. And if you skip the image entirely in the Avatar block, the text side still looks great on its own.",
+    speech: "The Avatar block places a circular image on the left with styled text on the right — an eyebrow label, bold headline, and body paragraph. The image is always circular in this block. For image URLs, Replay Poker forums, GitHub raw links, and Imgur are the most reliable sources. Some Google Images links also work — right-click an image, choose Open Image in New Tab, then copy that address. The URL should end in dot J-P-G or dot P-N-G. And if you skip the image entirely, the text side still looks great on its own. The next step covers the Image block, which is where you go for rectangular, square, or full-width images.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b = demoAdd('avatar');
       b.eyebrow = 'ABOUT ME'; b.headline = 'Poker Player · Night Owl · Strategist';
       b.body = "Passionate about the mental game and the Replay community. Find me at the tables most evenings — always up for a challenge!";
       b.accent = '#c9a84c'; b.headlineColor = '#ffffff'; b.textColor = '#cce0ea';
+      renderEditor(); renderPreview();
+    }
+  },
+  {
+    title: 'Image Block',
+    speech: "The Image block is a standalone image — just the picture itself with an optional caption below, and no text columns beside it. What sets it apart from the Avatar block is the Shape selector. You have four choices: Rounded Rectangle gives you an image with soft corners; Square gives you sharp crisp edges; Circle crops the image round, the same way the Avatar block does; and Full Width stretches the image edge to edge regardless of its original size. The Size field below the shape selector sets the width in pixels — Full Width ignores it. Paste your image URL into the Image field at the top. Replay Poker forums, GitHub raw links, and Imgur all work reliably. Some Google Images direct links work too — right-click an image, choose Open Image in New Tab, and copy that address. The caption field below is optional — leave it empty and nothing appears. This block works well for tournament screenshots, a table photo, or any image you want displayed prominently on its own line.",
+    action: function() {
+      blocks = []; nid = 1; expanded.clear();
+      const b = demoAdd('image');
+      b.shape = 'rounded'; b.size = '220'; b.align = 'center';
+      b.caption = 'Tournament results — October 2026';
+      b.accent = '#c9a84c'; b.captionColor = '#aaaaaa';
       renderEditor(); renderPreview();
     }
   },
@@ -1300,6 +1312,7 @@ const TOUR_TARGETS = {
   'Card Block':                        '.block-card:first-child',
   'Divider Block':                     '.block-card:first-child',
   'Avatar Block':                      '.block-card:first-child',
+  'Image Block':                       '.block-card:first-child',
   'Quote Block':                       '.block-card:first-child',
   'Text Block':                        '.block-card:first-child',
   'Demo — Starting Fresh':        '#editor-blocks',
