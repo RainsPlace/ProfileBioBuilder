@@ -157,15 +157,11 @@ select.fi{cursor:pointer}
   .block-type-grid{grid-template-columns:1fr;width:300px}
 }
 
-/* GUIDE BUTTON */
-.guide-wrap{position:relative}
-.btn-guide{background:#1a2a1a;border:1px solid #3a5a3a;color:#8abf8a;padding:5px 14px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;font-family:inherit;transition:background 0.15s}
-.btn-guide:hover{background:#223322;border-color:#5a8a5a}
-#guide-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);background:#1e1e1e;border:1px solid #484848;border-radius:6px;min-width:200px;overflow:hidden;z-index:300;box-shadow:0 6px 20px rgba(0,0,0,0.6)}
-#guide-menu.open{display:block}
-.guide-mi{display:block;width:100%;padding:11px 16px;border:none;background:transparent;font-family:inherit;font-size:13px;text-align:left;cursor:pointer;color:#ccc;transition:background 0.12s;white-space:nowrap}
-.guide-mi:hover{background:#2a2a2a;color:#c9a84c}
-.guide-mi+.guide-mi{border-top:1px solid #2a2a2a}
+/* HEADER BUTTONS */
+.btn-how-to{background:#1a2434;border:1px solid #2a4a6a;color:#8ab4cc;padding:5px 14px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;font-family:inherit;transition:background 0.15s}
+.btn-how-to:hover{background:#22333f;border-color:#4a7a9a;color:#aad0e8}
+.btn-audio{background:#1a2a1a;border:1px solid #3a5a3a;color:#8abf8a;padding:5px 14px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;font-family:inherit;transition:background 0.15s}
+.btn-audio:hover{background:#223322;border-color:#5a8a5a;color:#aad4aa}
 
 /* AUDIO TOUR BAR */
 #tour-bar{flex-shrink:0;background:#0a1020;border-bottom:2px solid #c9a84c;display:none;flex-direction:column}
@@ -218,13 +214,8 @@ select.fi{cursor:pointer}
     <div class="sub">Build your Replay Poker profile bio · copy the HTML · paste it in</div>
   </div>
   <div class="header-right">
-    <div class="guide-wrap">
-      <button class="btn-guide" onclick="toggleGuideMenu()">🎧 Guide ▾</button>
-      <div id="guide-menu">
-        <button class="guide-mi" onclick="closeGuideMenu();openInst()">📖 How to Use</button>
-        <button class="guide-mi" onclick="closeGuideMenu();startTour()">🎧 Audio Walkthrough</button>
-      </div>
-    </div>
+    <button class="btn-how-to" onclick="openInst()">📖 How to Use</button>
+    <button class="btn-audio" onclick="startTour()">🎧 Audio Walkthrough</button>
   </div>
 </header>
 
@@ -852,20 +843,6 @@ function closeAddModal() {
 // IMAGE LIBRARY MODAL — removed for public release; re-add when a public-facing image source is ready
 // (was: openLib, fetchLibImages, buildFolderTabs, setLibFolder, filterLib, renderLibGrid, pickLibImg, closeLibModal)
 
-// ============================================================
-// GUIDE MENU
-// ============================================================
-function toggleGuideMenu() {
-  const m = document.getElementById('guide-menu');
-  m.classList.toggle('open');
-}
-function closeGuideMenu() {
-  document.getElementById('guide-menu').classList.remove('open');
-}
-document.addEventListener('click', e => {
-  if(!e.target.closest('.guide-wrap')) closeGuideMenu();
-});
-
 function openInst() {
   document.getElementById('inst-modal').classList.add('open');
 }
@@ -1291,7 +1268,7 @@ function eh(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function ea(s){ return String(s??'').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
 document.addEventListener('keydown', e => {
-  if(e.key==='Escape'){ closeAddModal(); closeSwPicker(); closeInst(); closeGuideMenu(); }
+  if(e.key==='Escape'){ closeAddModal(); closeSwPicker(); closeInst(); }
 });
 
 // ============================================================
