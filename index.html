@@ -963,7 +963,7 @@ function demoAddCollapsed(type) {
 const TOUR_STEPS = [
   {
     title: 'Welcome',
-    speech: "Welcome to the Replay Poker Bio Builder. This tool lets you build a formatted, styled profile bio for your Replay Poker account using content blocks. I've loaded a sample bio so you can see what this looks like in action. The editor on the left shows the blocks — the top one is open so you can see its fields. The preview on the right shows how that content renders in Replay Poker. I'll walk you through every part of the app, then build a complete demo bio from scratch. Let's get started.",
+    speech: "Replay Poker Bio Builder creates a styled profile bio using content blocks. The editor on the left shows the blocks — the top one is open with its fields visible. The preview on the right shows how the content renders inside Replay Poker. This tour covers every part of the app, then builds a complete demo bio from scratch.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b1 = demoAdd('banner');
@@ -982,7 +982,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'The Two Panels',
-    speech: "The app has two panels. The arrow is on the editor panel right now — the left side, where you build your bio. The banner block is open there showing its fields: eyebrow, body text, and footer. Those same fields are what you see rendered in the preview on the right. Watch the arrow — it's about to shift to the preview panel. There it goes. That's the live preview — it shows your bio in real time, exactly as it will appear in Replay Poker. Every change you type on the left appears instantly on the right.",
+    speech: "The editor panel on the left is where you build your bio. The banner block is open showing its fields: eyebrow, body text, and footer. Those same fields render in the preview panel on the right exactly as they appear in Replay Poker. Every change you type on the left updates the preview instantly.",
     action: function() {
       TOUR_PANEL_TIMER = setTimeout(() => {
         if(TOUR_ACTIVE && TOUR_CUR === 1) tourPoint('#bio-frame');
@@ -991,24 +991,24 @@ const TOUR_STEPS = [
   },
   {
     title: 'How Blocks Work',
-    speech: "To add a block, click the gold plus Add Block button in the top-left of the editor. A picker window opens in the center of the screen — you'll see all the block types listed there. Click any type and the picker closes immediately. The new block appears in the left panel already open and fully expanded, with all its form fields visible and ready to fill in — no extra click needed. Fill in what you want; any field left blank is simply skipped in the output. You can add as many blocks as you like in any order, and click any block's header bar to collapse or reopen it later.",
+    speech: "Click the gold plus Add Block button to open the block type picker. Choose a type and the picker closes — the block appears in the left panel fully expanded with all fields ready to fill in. Leave any field blank and it's skipped in the output. Click a block's header bar to collapse or reopen it.",
     action: null
   },
   {
     title: 'Reordering Blocks',
-    speech: "To rearrange your bio, drag a block by the grip handle on the left side of its header — the six-dot icon you can see on each block row. Or click the up and down arrows on the right side of each block header. The Live Preview updates instantly so you can see the new order right away.",
+    speech: "Drag a block by the grip handle — the six-dot icon on the left of its header — or use the up and down arrows on the right. The preview updates instantly.",
     action: null
   },
   {
     title: 'Color Presets',
-    speech: "Now let me show you the color controls — I'll open the first block so you can see inside. Every block has a Colors section with individual color pickers for the accent, background, and text. At the very top of that section are twelve Quick Color Presets. Click any swatch to apply a matching color palette to that block in one click. All colors here have been individually tested inside Replay Poker's bio system and confirmed to work — Replay's filter silently strips certain colors, so we've limited the picker to only the ones that pass.",
+    speech: "Every block has a Colors section with individual pickers for accent, background, and text. At the top of that section are twelve Quick Color Presets — click any swatch to apply a matching palette to that block in one click. All colors shown have been tested inside Replay Poker's bio system. Replay silently strips certain color values, so only confirmed-working colors are in the picker.",
     action: function() {
       if(blocks.length > 0) { expanded.add(blocks[0].id); renderEditor(); }
     }
   },
   {
     title: 'Banner Block',
-    speech: "Now let me show you each block type one at a time. First: the Banner block. It creates a full-width bordered box — the classic opening statement for a bio. You can see it here, expanded and ready to edit. It has three fields: the Eyebrow at the top in small all-caps letters, the Body paragraph in the middle where you describe yourself, and a Footer label at the bottom, also in small caps. Use it to introduce yourself, list the leagues you play in, or set the tone for your whole profile.",
+    speech: "The Banner block creates a full-width bordered box. Three fields: Eyebrow — small all-caps text at the top. Body — the main paragraph. Footer — small caps at the bottom. It works well as the opening statement of your bio.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b = demoAdd('banner');
@@ -1021,7 +1021,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Card Block',
-    speech: "Next: the Card block — the most versatile block in the builder. Here it is expanded so you can see all its fields. At the very top is an image URL field. This is optional — leaving it blank and the card looks great with just text. If you do want an image, paste a direct image link into that field. The most reliable sources are Replay Poker forums — right-click any forum image and choose Copy Image Address. GitHub raw links also work, as does Imgur. Click the small question mark button next to the image field for a full breakdown of which sources work and which don't. Below the image field you have a section label in small caps, then a title, subtitle, body paragraph, and a footer with a label and a value line. Cards are great for featuring your leagues, your stats, or anything you want in its own styled section. Stack multiple cards and they share your color theme automatically.",
+    speech: "The Card block is the most versatile block. The image URL field at the top is optional — leave it blank for a text-only card. For images, paste a direct link from Replay Poker forums, GitHub raw links, or Imgur. Click the question mark next to the field for a full list of reliable sources. Below the image: section label, title, subtitle, body paragraph, and a footer with a label and value line.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b = demoAdd('card');
@@ -1034,7 +1034,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Divider Block',
-    speech: "The Divider block is a simple full-width separator with centered text — take a look at how compact and clean it is. It draws a styled horizontal bar across your bio and labels what section comes next. Use it to split your bio into named sections like My Leagues, About Me, or Stats. It outputs as a single compact line in your bio so it doesn't take up much vertical space.",
+    speech: "The Divider block is a full-width horizontal separator with centered text. Use it to label sections — My Leagues, About Me, Stats. It outputs as a single compact line.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b = demoAdd('divider');
@@ -1044,7 +1044,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Avatar Block',
-    speech: "The Avatar block places a circular image on the left with styled text on the right — an eyebrow label, bold headline, and body paragraph. The image is always circular in this block. For image URLs, Replay Poker forums, GitHub raw links, and Imgur are the most reliable sources. Some Google Images links also work — right-click an image, choose Open Image in New Tab, then copy that address. The URL should end in dot J-P-G or dot P-N-G. And if you skip the image entirely, the text side still looks great on its own. The next step covers the Image block, which is where you go for rectangular, square, or full-width images.",
+    speech: "The Avatar block places a circular image on the left with text on the right: eyebrow label, bold headline, and body paragraph. For image URLs, Replay Poker forums, GitHub raw links, and Imgur are most reliable. Some Google Images direct links also work — right-click an image, choose Open Image in New Tab, and copy that URL. It should end in dot J-P-G or dot P-N-G. Skip the image entirely and the text section looks fine on its own.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b = demoAdd('avatar');
@@ -1056,7 +1056,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Image Block',
-    speech: "The Image block is a standalone image — just the picture itself with an optional caption below, and no text columns beside it. What sets it apart from the Avatar block is the Shape selector. You have four choices: Rounded Rectangle gives you an image with soft corners; Square gives you sharp crisp edges; Circle crops the image round, the same way the Avatar block does; and Full Width stretches the image edge to edge regardless of its original size. The Size field below the shape selector sets the width in pixels — Full Width ignores it. Paste your image URL into the Image field at the top. Replay Poker forums, GitHub raw links, and Imgur all work reliably. Some Google Images direct links work too — right-click an image, choose Open Image in New Tab, and copy that address. The caption field below is optional — leave it empty and nothing appears. This block works well for tournament screenshots, a table photo, or any image you want displayed prominently on its own line.",
+    speech: "The Image block displays a standalone image with an optional caption. The Shape selector has four options: Rounded Rectangle, Square, Circle, and Full Width. The Size field sets the width in pixels — Full Width ignores it. Paste any image URL into the Image field. Replay forums, GitHub raw links, and Imgur work reliably; some Google Images direct links also work. Leave Caption empty and nothing appears.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b = demoAdd('image');
@@ -1068,7 +1068,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Quote Block',
-    speech: "The Quote block gives you a styled call-out with a header label above, the quote text in italics in the middle, and an attribution line at the bottom. Here it is with some content filled in so you can see how it renders in the preview. Use it for a favorite poker saying, your personal motto, or any memorable line. It makes a strong closing block — it tends to leave a lasting impression when placed near the bottom of your bio.",
+    speech: "The Quote block has a header label, italic quote text, and an attribution line. Use it for a favorite saying, motto, or any memorable closing line.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b = demoAdd('quote');
@@ -1081,7 +1081,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Text Block',
-    speech: "Last block type: the Text block — the simplest option in the builder. Just a single styled line, and you can see all its controls right here. Font size, color, alignment, bold, italic, uppercase, and letter spacing are all set independently. It's perfect for a one-liner tagline, a small label, or a friendly closing note at the very end of your bio. Small but powerful — a lot of personality fits in one line.",
+    speech: "The Text block is a single styled line. Controls: font size, color, alignment, bold, italic, uppercase, and letter spacing. Use it for a tagline, label, or closing note.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b = demoAdd('text');
@@ -1091,14 +1091,14 @@ const TOUR_STEPS = [
   },
   {
     title: 'Demo — Starting Fresh',
-    speech: "Now I'm going to build a complete bio right here in the editor — watch the left panel as I work. I've cleared the canvas so we're starting from scratch. The bio is for a fictional player called AceHighRain, who plays in the Nordic Warriors and Early Birds leagues. We'll use the Gold Navy color theme throughout — dark background, gold accents — applied consistently across every block. Seven blocks in total.",
+    speech: "Here's a complete bio being built block by block for a fictional player: AceHighRain, in the Nordic Warriors and Early Birds leagues. Gold Navy theme throughout — dark background, gold accents — seven blocks total.",
     action: function() {
       blocks = []; nid = 1; expanded.clear(); renderEditor(); renderPreview();
     }
   },
   {
     title: 'Demo — Banner Block',
-    speech: "First block: a Banner. The eyebrow reads REPLAY POKER PLAYER in small gold caps at the top. The body is a short welcoming introduction. The footer lists both league names separated by a centered dot. Gold borders frame the whole thing against a dark navy background. Notice the Live Preview on the right — it updates the moment the block is added.",
+    speech: "Banner block. Eyebrow: REPLAY POKER PLAYER. Body: short introduction. Footer: both league names separated by a dot. Gold borders, dark navy background.",
     action: function() {
       const b = demoAdd('banner');
       b.eyebrow = 'REPLAY POKER PLAYER';
@@ -1110,7 +1110,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Demo — Section Divider',
-    speech: "Next, a Divider labeled MY LEAGUES. This creates a clean visual break between the intro banner and the league cards that follow. Short, gold, and bold — it tells anyone reading exactly what section is coming next.",
+    speech: "Divider labeled MY LEAGUES — a visual break between the intro and the league cards.",
     action: function() {
       const b = demoAdd('divider');
       b.text = 'MY LEAGUES'; b.accent = '#c9a84c'; b.bg = '#111100';
@@ -1119,7 +1119,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Demo — Nordic Warriors Card',
-    speech: "Now the first Card block for the Nordic Warriors league. The label reads LEAGUE in small caps above the title. I've filled in the full title, a subtitle describing the league format, a short paragraph in the body, and a footer line showing the schedule day and time. The gold accent color ties it to the same theme as the banner.",
+    speech: "Card block for Nordic Warriors. Label: LEAGUE. Title, subtitle, body paragraph, footer with the schedule. Same gold accent as the banner.",
     action: function() {
       const b = demoAdd('card');
       b.label = 'LEAGUE'; b.title = 'Nordic Warriors'; b.subtitle = 'Friday Night Tournament Series';
@@ -1131,7 +1131,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Demo — Early Birds Card',
-    speech: "A second Card block for Early Birds. Same structure — label, title, subtitle, body, and footer. Same color palette. Both cards stack cleanly and look consistent in the bio without any extra work. That's the value of using presets across your blocks.",
+    speech: "Card block for Early Birds. Same structure and color palette. Both cards stack cleanly and look consistent.",
     action: function() {
       const b = demoAdd('card');
       b.label = 'LEAGUE'; b.title = 'Early Birds'; b.subtitle = 'Morning Tournament Community';
@@ -1143,7 +1143,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Demo — About Me Divider',
-    speech: "Another Divider — this one labeled ABOUT ME — to separate the league section from the personal closing section. Two dividers, same style, clean and consistent. The bio is starting to take shape.",
+    speech: "Divider labeled ABOUT ME — separates the league section from the personal closing.",
     action: function() {
       const b = demoAdd('divider');
       b.text = 'ABOUT ME'; b.accent = '#c9a84c'; b.bg = '#111100';
@@ -1152,7 +1152,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Demo — Quote Block',
-    speech: "Now a Quote block to close out the bio with a memorable personal touch. The header reads WORDS TO PLAY BY. The quote is a favorite poker saying rendered in italics. The attribution line signs it off with the player's name. This kind of closing makes a bio feel personal rather than just informational.",
+    speech: "Quote block. Header: WORDS TO PLAY BY. Italic quote text. Attribution signed with the player's name.",
     action: function() {
       const b = demoAdd('quote');
       b.header = 'WORDS TO PLAY BY';
@@ -1164,7 +1164,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Demo — Closing Text',
-    speech: "Last block: a simple Text line at the very end. Just a friendly one-liner in italic gold — a welcoming note to anyone reading the profile. Small, centered, italic. The perfect finishing touch on a complete bio.",
+    speech: "Text block: a one-liner in italic gold, centered. The finishing touch.",
     action: function() {
       const b = demoAdd('text');
       b.text = 'GG to everyone at the tables. See you in the leagues!';
@@ -1174,7 +1174,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Your Bio is Ready',
-    speech: "And that's a complete Replay Poker bio — seven blocks, one consistent color theme, and a clear structure that any reader can follow. Now let me walk you through pasting it into your profile. First, click Copy HTML — the button in the top right of the preview panel. That copies everything to your clipboard. Now go to Replay Poker. In the top-right corner of the site, click your profile picture — the small circular avatar next to your chip count. A dropdown menu opens. Click Profile. Your public profile page loads. Find the Edit Profile button — it's blue, in the upper-right area of your profile card, just above your stats. Click it. The Edit Profile form opens. Scroll down until you see the About Me text box. Click inside it, select all the existing text with Control A, delete it, then paste with Control V. Finally, click Update Profile — the blue button at the bottom of the form. Your styled bio appears on your profile immediately. Good luck at the tables — and thanks for using the Replay Poker Bio Builder!",
+    speech: "Seven blocks, one color theme, complete bio. To paste it into Replay Poker: click Copy HTML in the top-right of the preview panel. In Replay Poker, click your profile picture in the top-right corner and select Profile. On your profile page, click Edit Profile. Scroll to the About Me field, select all with Control A, delete, then paste with Control V. Click Update Profile. Your bio appears immediately.",
     action: null
   }
 ];
