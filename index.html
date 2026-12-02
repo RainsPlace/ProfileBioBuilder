@@ -452,12 +452,16 @@ function imgFi(label, urlF, altF, bid, urlV, altV) {
         <button class="img-help-btn" id="ihb-${bid}-${urlF}" onclick="event.stopPropagation();toggleImgHelp('${bid}-${urlF}')" title="How to get an image URL">?</button>
       </div>
       <div class="img-help-panel" id="ih-${bid}-${urlF}">
-        <div class="hp-title">Right-click from the forums or any website</div>
-        Find an image on the Replay Poker forums or anywhere on the web. Right-click it and choose <em>Copy image address</em> (Chrome / Edge) or <em>Copy image link</em> (Firefox), then paste the URL into the field above.
-        <div class="hp-title">Browse the image library</div>
-        Click <em>🖼 Browse</em> to open the library of league and avatar images from the RainsPlace/ImageSpace repository, organized by folder. Click any image to insert its URL automatically.
-        <div class="hp-title">GitHub images (raw URL)</div>
-        Any image on GitHub can be used — navigate to the file, right-click the image → <em>Copy image address</em>. Make sure the URL begins with <code>raw.githubusercontent.com</code> for a direct link.
+        <div class="hp-title">⚠ Not all image URLs work in your Replay bio</div>
+        Images may appear fine in this preview but fail in your actual Replay bio. Most websites use <em>hotlink protection</em> — they block images from loading on other domains. Only use URLs from sources that allow direct linking (see below).
+        <div class="hp-title">✅ Reliable sources</div>
+        <strong style="color:#8aaabb">Replay Poker forums</strong> — right-click any image in a forum post → <em>Copy image address</em>. These are the most reliable since they're on the same platform.<br><br>
+        <strong style="color:#8aaabb">GitHub (raw links)</strong> — navigate to an image file on GitHub, right-click it → <em>Copy image address</em>. The URL must start with <code>raw.githubusercontent.com</code> — not the regular GitHub page URL.<br><br>
+        <strong style="color:#8aaabb">Imgur</strong> — images hosted at <code>i.imgur.com</code> allow hotlinking and work reliably in bios.
+        <div class="hp-title">🖼 Browse the image library</div>
+        Click <em>🖼 Browse</em> to pick from league and avatar images in the RainsPlace/ImageSpace GitHub repository — all hosted on raw.githubusercontent.com and guaranteed to work.
+        <div class="hp-title">❌ Avoid</div>
+        Random website images, Google Images results, and social media images (Instagram, Facebook, Twitter/X) almost always break in the actual bio due to hotlink protection, even if they appear in this preview.
       </div>
       <div class="img-prev-row${hasImg?' show':''}" id="ip-${bid}-${urlF}">
         <img src="${ea(urlV||'')}" id="it-${bid}-${urlF}" alt="Preview" onerror="document.getElementById('ip-${bid}-${urlF}').classList.remove('show')">
