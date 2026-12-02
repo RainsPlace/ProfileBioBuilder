@@ -68,6 +68,7 @@ select.fi{cursor:pointer}
 input[type="color"]{width:30px;height:26px;border:1px solid #3a3a3a;border-radius:3px;padding:2px;background:#1a1a1a;cursor:pointer;flex-shrink:0}
 .chex{flex:1;font-family:'Consolas',monospace;font-size:12px;padding:4px 6px;background:#181818;border:1px solid #333;color:#ccc;border-radius:3px;outline:none}
 .chex:focus{border-color:#c9a84c}
+.clr-replay-warn{font-size:11px;color:#9a7820;background:#151000;border:1px solid #2a2000;border-radius:3px;padding:5px 8px;margin-bottom:9px;line-height:1.5}
 
 /* PRESETS */
 .presets-label{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
@@ -297,10 +298,10 @@ const PRESETS = [
   { n:'Deep Plum',  a:'#cc9966', bg:'#100d20', t:'#eecc99',  ti:'#eecc99',  h:'#eecc99'  },
   { n:'Rose Dark',  a:'#ea9999', bg:'#140808', t:'#b8d4dc',  ti:'#ea9999',  h:'#ea9999'  },
   { n:'Gold Black', a:'#ffcc00', bg:'#111000', t:'#b8d4dc',  ti:'#ffcc00',  h:'#ffcc00'  },
-  { n:'Steel Blue', a:'#4a90d9', bg:'#0d1a2a', t:'#d0e8ff',  ti:'#90c8ff',  h:'#90c8ff'  },
+  { n:'Muted Blue',  a:'#6699aa', bg:'#0d1a2a', t:'#c0dde8',  ti:'#99bbcc',  h:'#99bbcc'  },
   { n:'Emerald',    a:'#5aaa6a', bg:'#0a1a0a', t:'#c0e8c0',  ti:'#8ad898',  h:'#8ad898'  },
-  { n:'Purple',     a:'#9966cc', bg:'#1a0d2a', t:'#e0c8f8',  ti:'#cc99ff',  h:'#cc99ff'  },
-  { n:'Teal',       a:'#3ab8b8', bg:'#081818', t:'#c0f0f0',  ti:'#7adada',  h:'#7adada'  },
+  { n:'Muted Purple',a:'#9988bb', bg:'#1a0d2a', t:'#ddd0ee',  ti:'#bbaacc',  h:'#bbaacc'  },
+  { n:'Soft Teal',  a:'#88ccdd', bg:'#081818', t:'#c8e8ee',  ti:'#99ccdd',  h:'#99ccdd'  },
 ];
 
 // ============================================================
@@ -476,7 +477,8 @@ function imgFi(label, urlF, altF, bid, urlV, altV) {
 const CLB = { accent:'Accent / Border', bg:'Background', textColor:'Body Text', titleColor:'Title', headlineColor:'Headline', color:'Text Color' };
 
 function colorBox(b, fields) {
-  let h = `<div class="colors-box"><div class="colors-title">Colors</div>`;
+  let h = `<div class="colors-box"><div class="colors-title">Colors</div>
+  <div class="clr-replay-warn">⚠ Replay rejects bright, saturated blues &amp; purples — the entire border or text declaration gets stripped, not just the color. If a color vanishes in your bio, switch to a muted tone or warm color.</div>`;
   fields.forEach(f => {
     const v = b[f] || '#888888';
     h += `<div class="color-row"><label>${CLB[f]||f}</label>
