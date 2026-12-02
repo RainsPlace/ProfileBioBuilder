@@ -180,6 +180,18 @@ select.fi{cursor:pointer}
 .tour-stop:hover{background:rgba(192,57,43,0.4)}
 #tour-speech{padding:4px 16px 8px;font-size:11px;color:#8899aa;line-height:1.55;border-top:1px solid #1a2a3a}
 
+/* TOUR POINTER */
+#tour-pointer{position:fixed;display:none;z-index:9999;pointer-events:none;font-size:28px;color:#c9a84c;text-shadow:0 0 10px rgba(201,168,76,0.75);line-height:1}
+#tour-pointer.dir-r{animation:tpBR 0.6s infinite alternate ease-in-out}
+#tour-pointer.dir-l{animation:tpBL 0.6s infinite alternate ease-in-out}
+#tour-pointer.dir-d{animation:tpBD 0.6s infinite alternate ease-in-out}
+#tour-pointer.dir-u{animation:tpBU 0.6s infinite alternate ease-in-out}
+@keyframes tpBR{from{transform:translateX(0)}to{transform:translateX(8px)}}
+@keyframes tpBL{from{transform:translateX(0)}to{transform:translateX(-8px)}}
+@keyframes tpBD{from{transform:translateY(0)}to{transform:translateY(8px)}}
+@keyframes tpBU{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.tour-hl{outline:2px solid #c9a84c !important;outline-offset:3px}
+
 /* INSTRUCTIONS MODAL */
 .inst-box{width:620px;max-height:82vh;display:flex;flex-direction:column}
 .inst-scroll{flex:1;overflow-y:auto;padding-right:4px}
@@ -473,12 +485,12 @@ function blockForm(b) {
       h += colorBox(b,['accent','bg','textColor']);
       break;
     case 'card':
-      h += fi('Eyebrow Label','label',b.id,b.label,'text','e.g. LEAGUE 1 — NORDIC WARRIORS');
+      h += fi('Eyebrow Label','label',b.id,b.label,'text','e.g. SECTION LABEL');
       h += imgFi('Card Image (optional)','imageUrl','imageAlt',b.id,b.imageUrl,b.imageAlt);
-      h += fi('Title','title',b.id,b.title,'text','e.g. No-Limit Hold\'em');
-      h += fi('Subtitle','subtitle',b.id,b.subtitle,'text','e.g. Individual Points League — 20,000 Chips');
+      h += fi('Title','title',b.id,b.title,'text','e.g. Card Title');
+      h += fi('Subtitle','subtitle',b.id,b.subtitle,'text','e.g. Subtitle or brief description');
       h += fi('Body Text','body',b.id,b.body,'textarea','Write your content here...');
-      h += `<div class="row2">${fi('Footer Label','footerLabel',b.id,b.footerLabel,'text','e.g. Schedule:')}${fi('Footer Text','footerText',b.id,b.footerText,'text','e.g. Mon, Wed, Fri 9pm EST')}</div>`;
+      h += `<div class="row2">${fi('Footer Label','footerLabel',b.id,b.footerLabel,'text','e.g. Label:')}${fi('Footer Text','footerText',b.id,b.footerText,'text','e.g. Any date, time, or detail')}</div>`;
       h += colorBox(b,['accent','bg','titleColor','textColor']);
       break;
     case 'divider':
@@ -561,7 +573,7 @@ function imgFi(label, urlF, altF, bid, urlV, altV) {
         <span class="img-prev-url">${eh(urlV||'')}</span>
         <button class="btn-clear" onclick="clearImg(${bid},'${urlF}')">✕ Clear</button>
       </div>
-      <input type="text" class="fi" id="ia-${bid}-${altF}" value="${ea(altV||'')}" placeholder="Alt text (e.g. Nordic Warriors)" oninput="upd(${bid},'${altF}',this.value)" style="margin-top:4px">
+      <input type="text" class="fi" id="ia-${bid}-${altF}" value="${ea(altV||'')}" placeholder="Alt text (describe the image)" oninput="upd(${bid},'${altF}',this.value)" style="margin-top:4px">
     </div>
   </div>`;
 }
@@ -1044,6 +1056,7 @@ function startTour() {
 function tourGo(idx) {
   if(TOUR_TIMER) { clearTimeout(TOUR_TIMER); TOUR_TIMER = null; }
   if(window.speechSynthesis) window.speechSynthesis.cancel();
+  tourHidePointer();
   TOUR_CUR = idx;
   const step = TOUR_STEPS[idx];
   if(!step) { tourStop(); return; }
@@ -1055,7 +1068,9 @@ function tourGo(idx) {
   document.getElementById('tour-pause-btn').innerHTML = '&#9646;&#9646;';
   TOUR_PAUSED = false;
   if(step.action) { try { step.action(); } catch(e) { console.warn('Tour action error:', e); } }
-  setTimeout(() => tourSpeak(idx), step.action ? 700 : 350);
+  const delay = step.action ? 700 : 350;
+  setTimeout(() => tourSpeak(idx), delay);
+  setTimeout(() => tourPoint(TOUR_TARGETS[step.title] || null), delay + 150);
 }
 
 function tourSpeak(idx) {
@@ -1102,7 +1117,71 @@ function tourStop() {
   TOUR_ACTIVE = false; TOUR_PAUSED = false;
   if(TOUR_TIMER) { clearTimeout(TOUR_TIMER); TOUR_TIMER = null; }
   if(window.speechSynthesis) window.speechSynthesis.cancel();
+  tourHidePointer();
   document.getElementById('tour-bar').style.display = 'none';
+}
+
+const TOUR_TARGETS = {
+  'Welcome':                       'header.app-header',
+  'The Two Panels':                '#editor-panel',
+  'How Blocks Work':               '.btn-add',
+  'Reordering Blocks':             '#editor-blocks',
+  'Color Presets':                 '#editor-blocks',
+  'Banner Block':                  '.btn-add',
+  'Card Block':                    '.btn-add',
+  'Divider Block':                 '.btn-add',
+  'Avatar Block':                  '.btn-add',
+  'Quote Block':                   '.btn-add',
+  'Text Block':                    '.btn-add',
+  'Demo — Starting Fresh':    '#editor-blocks',
+  'Demo — Banner Block':      '.block-card:last-child',
+  'Demo — Section Divider':   '.block-card:last-child',
+  'Demo — Nordic Warriors Card': '.block-card:last-child',
+  'Demo — Early Birds Card':  '.block-card:last-child',
+  'Demo — About Me Divider':  '.block-card:last-child',
+  'Demo — Quote Block':       '.block-card:last-child',
+  'Demo — Closing Text':      '.block-card:last-child',
+  'Your Bio is Ready':             '#copy-btn',
+};
+
+function tourHidePointer() {
+  const ptr = document.getElementById('tour-pointer');
+  if(ptr) ptr.style.display = 'none';
+  document.querySelectorAll('.tour-hl').forEach(el => el.classList.remove('tour-hl'));
+}
+
+function tourPoint(selector) {
+  tourHidePointer();
+  if(!selector) return;
+  const el = document.querySelector(selector);
+  if(!el) return;
+  el.classList.add('tour-hl');
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const ptr = document.getElementById('tour-pointer');
+  const rect = el.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const spaceL = rect.left;
+  const spaceR = vw - rect.right;
+  const spaceT = rect.top;
+  let ch, dir, left, top;
+  if(spaceL >= 50) {
+    ch = '➤'; dir = 'r';
+    left = rect.left - 44; top = rect.top + rect.height / 2 - 15;
+  } else if(spaceR >= 50) {
+    ch = '◀'; dir = 'l';
+    left = rect.right + 10; top = rect.top + rect.height / 2 - 15;
+  } else if(spaceT >= 50) {
+    ch = '▼'; dir = 'd';
+    left = rect.left + rect.width / 2 - 12; top = rect.top - 44;
+  } else {
+    ch = '▲'; dir = 'u';
+    left = rect.left + rect.width / 2 - 12; top = rect.bottom + 8;
+  }
+  ptr.textContent = ch;
+  ptr.className = 'dir-' + dir;
+  ptr.style.left = Math.max(4, left) + 'px';
+  ptr.style.top  = Math.max(4, top)  + 'px';
+  ptr.style.display = 'block';
 }
 
 // ============================================================
@@ -1269,5 +1348,6 @@ renderEditor();
 renderPreview();
 </script>
 <div id="sw-picker" class="sw-picker" style="display:none" onclick="event.stopPropagation()"></div>
+<div id="tour-pointer"></div>
 </body>
 </html>
