@@ -41,6 +41,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 .block-actions button:disabled{opacity:0.3;cursor:default}
 .block-actions .del:hover{background:#3a1515;color:#ff6666;border-color:#aa3333}
 .block-body{padding:12px 12px 14px;border-top:1px solid #2e2e2e}
+.drag-handle{cursor:grab;color:#484848;font-size:15px;flex-shrink:0;padding:0 5px 0 0;line-height:1;user-select:none;transition:color 0.1s}
+.block-header:hover .drag-handle{color:#666}
+.block-card.dragging{opacity:0.3;border-style:dashed}
+.block-card.drag-over{outline:2px solid #c9a84c;border-color:#c9a84c}
 
 /* FORM FIELDS */
 .fg{margin-bottom:10px}
@@ -312,8 +316,12 @@ function renderEditor() {
 function renderBlockCard(b, i) {
   const ex = expanded.has(b.id);
   const info = BT[b.type];
-  return `<div class="block-card${ex?' expanded':''}" id="bc-${b.id}">
-    <div class="block-header" onclick="toggleBlock(${b.id})">
+  return `<div class="block-card${ex?' expanded':''}" id="bc-${b.id}"
+    ondragover="onDragOver(event,${b.id})"
+    ondrop="onDrop(event,${b.id})"
+    ondragend="onDragEnd()">
+    <div class="block-header" draggable="true" ondragstart="onDragStart(event,${b.id})" onclick="toggleBlock(${b.id})">
+      <span class="drag-handle" title="Drag to reorder">⠿</span>
       <span class="type-badge">${info.icon} ${info.label}</span>
       <span class="block-preview-text">${ea(previewText(b))}</span>
       <div class="block-actions" onclick="event.stopPropagation()">
@@ -833,6 +841,49 @@ function loadExample() {
   blocks = [b1, b2, b3, b4, b5, b6];
   expanded.add(b1.id);
   renderEditor(); renderPreview();
+}
+
+// ============================================================
+// ============================================================
+// DRAG AND DROP REORDER
+// ============================================================
+let dragSrcId = null;
+
+function onDragStart(e, id) {
+  if(e.target.closest('button')) { e.preventDefault(); return; }
+  dragSrcId = id;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', String(id));
+  setTimeout(() => document.getElementById(`bc-${id}`)?.classList.add('dragging'), 0);
+}
+
+function onDragOver(e, id) {
+  if(dragSrcId === null || dragSrcId === id) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.block-card.drag-over').forEach(c => c.classList.remove('drag-over'));
+  document.getElementById(`bc-${id}`)?.classList.add('drag-over');
+}
+
+function onDrop(e, id) {
+  e.preventDefault();
+  if(dragSrcId === null || dragSrcId === id) return;
+  const si = blocks.findIndex(b => b.id === dragSrcId);
+  const ti = blocks.findIndex(b => b.id === id);
+  if(si === -1 || ti === -1) return;
+  const [moved] = blocks.splice(si, 1);
+  blocks.splice(ti, 0, moved);
+  dragSrcId = null;
+  renderEditor();
+  renderPreview();
+}
+
+function onDragEnd() {
+  document.querySelectorAll('.block-card').forEach(c => {
+    c.classList.remove('dragging');
+    c.classList.remove('drag-over');
+  });
+  dragSrcId = null;
 }
 
 // ============================================================
