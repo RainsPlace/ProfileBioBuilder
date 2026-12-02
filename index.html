@@ -172,8 +172,19 @@ select.fi{cursor:pointer}
 .tour-cbtn:hover{background:rgba(201,168,76,0.25)}
 .tour-cbtn:disabled{opacity:0.3;cursor:default}
 .tour-cbtn:disabled:hover{background:rgba(201,168,76,0.1)}
-.tour-stop{padding:4px 12px;border-radius:14px;border:1px solid rgba(220,80,80,0.4);background:rgba(192,57,43,0.2);color:#ff9999;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background 0.15s;font-family:inherit}
-.tour-stop:hover{background:rgba(192,57,43,0.4)}
+.tour-stop{padding:4px 12px;border-radius:14px;border:1px solid rgba(201,168,76,0.35);background:rgba(201,168,76,0.1);color:#c9a84c;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background 0.15s;font-family:inherit}
+.tour-stop:hover{background:rgba(201,168,76,0.25)}
+/* TOUR MINI NAV STRIP */
+#tour-mini{flex-shrink:0;background:#0a1020;border-bottom:1px solid rgba(201,168,76,0.25);display:none;align-items:center;gap:7px;padding:5px 14px;flex-wrap:wrap}
+.tm-label{font-size:11px;color:#667788;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-label strong{color:#c9a84c;font-weight:700}
+.tm-btn{padding:3px 10px;border-radius:12px;border:1px solid rgba(201,168,76,0.3);background:rgba(201,168,76,0.07);color:#c9a84c;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:background 0.15s}
+.tm-btn:hover{background:rgba(201,168,76,0.2)}
+.tm-btn:disabled{opacity:0.3;cursor:default;pointer-events:none}
+.tm-btn.tm-resume{border-color:rgba(201,168,76,0.55);background:rgba(201,168,76,0.15)}
+.tm-btn.tm-resume:hover{background:rgba(201,168,76,0.3)}
+.tm-close{padding:3px 10px;border-radius:12px;border:1px solid #2a2a2a;background:transparent;color:#555;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all 0.15s}
+.tm-close:hover{background:#1e1e1e;color:#888;border-color:#444}
 #tour-speech{padding:4px 16px 8px;font-size:11px;color:#8899aa;line-height:1.55;border-top:1px solid #1a2a3a}
 
 /* TOUR POINTER */
@@ -227,9 +238,18 @@ select.fi{cursor:pointer}
     <button class="tour-cbtn" id="tour-prev-btn" onclick="tourPrev()" title="Previous" disabled>&#9664;</button>
     <button class="tour-cbtn" id="tour-pause-btn" onclick="tourPause()" title="Pause / Resume">&#9646;&#9646;</button>
     <button class="tour-cbtn" id="tour-next-btn" onclick="tourNext()" title="Next">&#9654;</button>
-    <button class="tour-stop" onclick="tourStop()">&#9632; Stop</button>
+    <button class="tour-stop" onclick="tourStop()">&#9646;&#9646; Pause for Editing</button>
   </div>
   <div id="tour-speech"></div>
+</div>
+
+<div id="tour-mini">
+  <span class="tm-label">🎧 Tour paused &mdash; <strong>Step <span id="tm-step">1</span> of <span id="tm-total">19</span></strong>: <span id="tm-title"></span></span>
+  <button class="tm-btn" id="tm-prev-btn" onclick="tourMiniNav(-1)" title="Previous step" disabled>&#9664; Prev</button>
+  <button class="tm-btn tm-resume" onclick="tourResume()" title="Resume audio for this step">&#9654; Resume</button>
+  <button class="tm-btn" onclick="tourReplay()" title="Replay this step from the start">&#8635; Replay</button>
+  <button class="tm-btn" id="tm-next-btn" onclick="tourMiniNav(1)" title="Next step">Next &#9654;</button>
+  <button class="tm-close" onclick="tourClose()">&#10005; End Tour</button>
 </div>
 
 <main class="app-main">
@@ -1097,8 +1117,10 @@ const TOUR_STEPS = [
 
 function startTour() {
   if(TOUR_ACTIVE) return;
+  if(document.getElementById('tour-mini').style.display !== 'none') { tourResume(); return; }
   if(blocks.length > 0 && !confirm('The audio walkthrough will replace your current content with demo blocks immediately. Your current bio will be lost. Continue?')) return;
   TOUR_ACTIVE = true; TOUR_PAUSED = false; TOUR_CUR = 0;
+  document.getElementById('tour-mini').style.display = 'none';
   document.getElementById('tour-bar').style.display = 'flex';
   tourGo(0);
 }
@@ -1109,7 +1131,9 @@ function tourGo(idx) {
   tourHidePointer();
   TOUR_CUR = idx;
   const step = TOUR_STEPS[idx];
-  if(!step) { tourStop(); return; }
+  if(!step) { tourClose(); return; }
+  document.getElementById('tour-mini').style.display = 'none';
+  document.getElementById('tour-bar').style.display = 'flex';
   document.getElementById('tour-step-lbl').textContent = `Step ${idx+1} of ${TOUR_STEPS.length}`;
   document.getElementById('tour-title-lbl').textContent = step.title;
   document.getElementById('tour-speech').textContent = step.speech;
@@ -1138,13 +1162,14 @@ function tourSpeak(idx) {
 }
 
 function tourNext() {
-  if(!TOUR_ACTIVE) return;
   if(TOUR_CUR >= TOUR_STEPS.length - 1) { tourStop(); return; }
+  TOUR_ACTIVE = true; TOUR_PAUSED = false;
   tourGo(TOUR_CUR + 1);
 }
 
 function tourPrev() {
-  if(!TOUR_ACTIVE || TOUR_CUR <= 0) return;
+  if(TOUR_CUR <= 0) return;
+  TOUR_ACTIVE = true; TOUR_PAUSED = false;
   tourGo(TOUR_CUR - 1);
 }
 
@@ -1167,8 +1192,47 @@ function tourStop() {
   TOUR_ACTIVE = false; TOUR_PAUSED = false;
   if(TOUR_TIMER) { clearTimeout(TOUR_TIMER); TOUR_TIMER = null; }
   if(window.speechSynthesis) window.speechSynthesis.cancel();
+  // Keep pointer visible — user can see what element is being referenced
+  document.getElementById('tour-bar').style.display = 'none';
+  document.getElementById('tm-step').textContent   = TOUR_CUR + 1;
+  document.getElementById('tm-total').textContent  = TOUR_STEPS.length;
+  document.getElementById('tm-title').textContent  = TOUR_STEPS[TOUR_CUR]?.title || '';
+  document.getElementById('tm-prev-btn').disabled  = TOUR_CUR <= 0;
+  document.getElementById('tm-next-btn').disabled  = TOUR_CUR >= TOUR_STEPS.length - 1;
+  document.getElementById('tour-mini').style.display = 'flex';
+}
+
+function tourClose() {
+  TOUR_ACTIVE = false; TOUR_PAUSED = false;
+  if(TOUR_TIMER) { clearTimeout(TOUR_TIMER); TOUR_TIMER = null; }
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
   tourHidePointer();
   document.getElementById('tour-bar').style.display = 'none';
+  document.getElementById('tour-mini').style.display = 'none';
+}
+
+function tourResume() {
+  TOUR_ACTIVE = true; TOUR_PAUSED = false;
+  document.getElementById('tour-mini').style.display = 'none';
+  document.getElementById('tour-bar').style.display = 'flex';
+  document.getElementById('tour-step-lbl').textContent = `Step ${TOUR_CUR+1} of ${TOUR_STEPS.length}`;
+  document.getElementById('tour-prev-btn').disabled = TOUR_CUR <= 0;
+  document.getElementById('tour-next-btn').disabled = TOUR_CUR >= TOUR_STEPS.length - 1;
+  document.getElementById('tour-pause-btn').innerHTML = '&#9646;&#9646;';
+  tourSpeak(TOUR_CUR);
+  tourPoint(TOUR_TARGETS[TOUR_STEPS[TOUR_CUR]?.title] || null);
+}
+
+function tourReplay() {
+  TOUR_ACTIVE = true; TOUR_PAUSED = false;
+  tourGo(TOUR_CUR);
+}
+
+function tourMiniNav(dir) {
+  const next = TOUR_CUR + dir;
+  if(next < 0 || next >= TOUR_STEPS.length) return;
+  TOUR_ACTIVE = true; TOUR_PAUSED = false;
+  tourGo(next);
 }
 
 const TOUR_TARGETS = {
