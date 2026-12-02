@@ -233,7 +233,7 @@ select.fi{cursor:pointer}
 <div id="tour-bar">
   <div class="tour-row1">
     <span style="font-size:15px;flex-shrink:0">🎧</span>
-    <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 20</span>
+    <span class="tour-step-lbl" id="tour-step-lbl">Step 1 of 21</span>
     <span class="tour-title-lbl" id="tour-title-lbl">Welcome</span>
     <button class="tour-cbtn" id="tour-prev-btn" onclick="tourPrev()" title="Previous" disabled>&#9664;</button>
     <button class="tour-cbtn" id="tour-pause-btn" onclick="tourPause()" title="Pause / Resume">&#9646;&#9646;</button>
@@ -244,8 +244,8 @@ select.fi{cursor:pointer}
   <div id="tour-speech"></div>
 </div>
 
-<div id="tour-mini">
-  <span class="tm-label">🎧 Tour paused &mdash; <strong>Step <span id="tm-step">1</span> of <span id="tm-total">20</span></strong>: <span id="tm-title"></span></span>
+<div id="tour-mini" style="display:none">
+  <span class="tm-label">🎧 Tour paused &mdash; <strong>Step <span id="tm-step">1</span> of <span id="tm-total">21</span></strong>: <span id="tm-title"></span></span>
   <button class="tm-btn" id="tm-prev-btn" onclick="tourMiniNav(-1)" title="Previous step" disabled>&#9664; Prev</button>
   <button class="tm-btn tm-resume" onclick="tourResume()" title="Resume audio for this step">&#9654; Resume</button>
   <button class="tm-btn" onclick="tourReplay()" title="Replay this step from the start">&#8635; Replay</button>
