@@ -65,9 +65,19 @@ select.fi{cursor:pointer}
 .color-row:last-child{margin-bottom:0}
 .color-row>label{font-size:12px;color:#777;width:96px;flex-shrink:0}
 .cpick-wrap{display:flex;align-items:center;gap:6px;flex:1}
-input[type="color"]{width:30px;height:26px;border:1px solid #3a3a3a;border-radius:3px;padding:2px;background:#1a1a1a;cursor:pointer;flex-shrink:0}
+.cs-btn{width:30px;height:26px;border:2px solid #3a3a3a;border-radius:3px;cursor:pointer;flex-shrink:0;transition:border-color 0.15s}
+.cs-btn:hover{border-color:#c9a84c}
 .chex{flex:1;font-family:'Consolas',monospace;font-size:12px;padding:4px 6px;background:#181818;border:1px solid #333;color:#ccc;border-radius:3px;outline:none}
 .chex:focus{border-color:#c9a84c}
+/* Swatch picker popup */
+.sw-picker{position:fixed;z-index:9999;background:#1e1e1e;border:1px solid #484848;border-radius:7px;padding:10px 11px;box-shadow:0 6px 24px rgba(0,0,0,0.7);min-width:188px}
+.sw-section{margin-bottom:9px}
+.sw-section:last-child{margin-bottom:0}
+.sw-lbl{font-size:9px;color:#555;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:5px}
+.sw-grid{display:flex;flex-wrap:wrap;gap:4px}
+.sw-dot{width:22px;height:22px;border-radius:3px;cursor:pointer;border:2px solid transparent;flex-shrink:0;transition:transform 0.1s,border-color 0.1s}
+.sw-dot:hover{border-color:#fff;transform:scale(1.18)}
+.sw-dot.sw-active{border-color:#c9a84c}
 .clr-replay-warn{font-size:11px;color:#9a7820;background:#151000;border:1px solid #2a2000;border-radius:3px;padding:5px 8px;margin-bottom:9px;line-height:1.5}
 
 /* PRESETS */
@@ -483,7 +493,7 @@ function colorBox(b, fields) {
     const v = b[f] || '#888888';
     h += `<div class="color-row"><label>${CLB[f]||f}</label>
       <div class="cpick-wrap">
-        <input type="color" value="${v}" id="cp-${b.id}-${f}" oninput="updCp(${b.id},'${f}',this.value)">
+        <div class="cs-btn" id="cs-${b.id}-${f}" style="background:${v}" onclick="openSwPicker(event,${b.id},'${f}')"></div>
         <input type="text" class="chex" value="${v}" id="ch-${b.id}-${f}" oninput="updCh(${b.id},'${f}',this.value)" maxlength="7" spellcheck="false">
       </div>
     </div>`;
@@ -560,17 +570,11 @@ function clearImg(id, field) {
   updImg(id, field, '');
 }
 
-function updCp(id, field, val) {
-  upd(id, field, val);
-  const h = document.getElementById(`ch-${id}-${field}`);
-  if(h) h.value = val;
-}
-
 function updCh(id, field, val) {
   if(!/^#[0-9a-fA-F]{6}$/.test(val)) return;
   upd(id, field, val);
-  const p = document.getElementById(`cp-${id}-${field}`);
-  if(p) p.value = val;
+  const cs = document.getElementById(`cs-${id}-${field}`);
+  if(cs) cs.style.background = val;
 }
 
 function applyPreset(id, pi) {
@@ -940,12 +944,70 @@ function eh(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function ea(s){ return String(s??'').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
 document.addEventListener('keydown', e => {
-  if(e.key==='Escape'){ closeAddModal(); closeLibModal(); }
+  if(e.key==='Escape'){ closeAddModal(); closeLibModal(); closeSwPicker(); }
 });
+
+// ============================================================
+// SWATCH COLOR PICKER
+// ============================================================
+const SW_WARM  = ['#c9a84c','#ffcc00','#ddaa55','#c8956a','#dd8855','#cc7744','#cc9966','#ccaa88','#ddbb99','#ddccbb','#f9cb9c','#dd9988','#cc9988','#ea9999','#cc6655'];
+const SW_COOL  = ['#aabb88','#aabbcc','#aa99bb','#bb99aa'];
+const SW_LIGHT = ['#ffffff','#f0e8dc','#eecc99','#eed8c0','#ddd0ee','#cce0ea','#c8d8e8','#c8d8b8','#ddc8d4','#b8d4dc','#ddccbb'];
+const SW_DARK  = ['#0a0e14','#111000','#0d1016','#0d1520','#100d20','#140808','#0d1828','#0a1200','#1a0d2a','#18080d'];
+const SW_SECTIONS = [
+  {id:'warm', lbl:'Warm Accents', arr:SW_WARM},
+  {id:'cool', lbl:'Cool Accents (R≥AA)', arr:SW_COOL},
+  {id:'light',lbl:'Light / Text', arr:SW_LIGHT},
+  {id:'dark', lbl:'Backgrounds', arr:SW_DARK},
+];
+
+let _swCtx = null;
+
+function openSwPicker(e, id, field) {
+  e.stopPropagation();
+  const btn = document.getElementById(`cs-${id}-${field}`);
+  const curVal = ((blocks.find(b => b.id === id)||{})[field]||'').toLowerCase();
+  _swCtx = {id, field};
+  const p = document.getElementById('sw-picker');
+  p.innerHTML = SW_SECTIONS.map(s =>
+    `<div class="sw-section"><div class="sw-lbl">${s.lbl}</div><div class="sw-grid">${
+      s.arr.map(c=>`<div class="sw-dot${c===curVal?' sw-active':''}" style="background:${c}" title="${c}" onclick="pickSw('${c}')"></div>`).join('')
+    }</div></div>`
+  ).join('');
+  p.style.display = 'block';
+  const r = btn.getBoundingClientRect();
+  p.style.top  = (r.bottom + 5) + 'px';
+  p.style.left = r.left + 'px';
+  requestAnimationFrame(() => {
+    const pr = p.getBoundingClientRect();
+    if(pr.right > window.innerWidth - 8)  p.style.left = (window.innerWidth - pr.width - 8) + 'px';
+    if(pr.bottom > window.innerHeight - 8) p.style.top = (r.top - pr.height - 5) + 'px';
+  });
+}
+
+function pickSw(hex) {
+  if(!_swCtx) return;
+  const {id, field} = _swCtx;
+  upd(id, field, hex);
+  const cs = document.getElementById(`cs-${id}-${field}`);
+  if(cs) cs.style.background = hex;
+  const ch = document.getElementById(`ch-${id}-${field}`);
+  if(ch) ch.value = hex;
+  closeSwPicker();
+}
+
+function closeSwPicker() {
+  const p = document.getElementById('sw-picker');
+  if(p) p.style.display = 'none';
+  _swCtx = null;
+}
+
+document.addEventListener('click', closeSwPicker);
 
 // INIT
 renderEditor();
 renderPreview();
 </script>
+<div id="sw-picker" class="sw-picker" style="display:none" onclick="event.stopPropagation()"></div>
 </body>
 </html>
