@@ -1246,7 +1246,7 @@ function tourMiniNav(dir) {
 
 const TOUR_TARGETS = {
   'Welcome':                           '#bio-frame',
-  'The Two Panels':                    '#editor-panel',
+  'The Two Panels':                    '.block-card:first-child',
   'How Blocks Work':                   '.btn-add',
   'Reordering Blocks':                 '.drag-handle',
   'Color Presets':                     '.presets-row',
@@ -1286,19 +1286,19 @@ function tourPoint(selector) {
   const spaceL = rect.left;
   const spaceR = vw - rect.right;
   const spaceT = rect.top;
+  // For tall elements, anchor near the top rather than mid-height
+  const vc = rect.top + (rect.height > 160
+    ? Math.min(80, rect.height * 0.25)
+    : rect.height / 2 - 14);
   let ch, dir, left, top;
   if(spaceL >= 50) {
-    ch = '➤'; dir = 'r';
-    left = rect.left - 44; top = rect.top + rect.height / 2 - 15;
+    ch = '➤'; dir = 'r'; left = rect.left - 44; top = vc;
   } else if(spaceR >= 50) {
-    ch = '◀'; dir = 'l';
-    left = rect.right + 10; top = rect.top + rect.height / 2 - 15;
+    ch = '◀'; dir = 'l'; left = rect.right + 10; top = vc;
   } else if(spaceT >= 50) {
-    ch = '▼'; dir = 'd';
-    left = rect.left + rect.width / 2 - 12; top = rect.top - 44;
+    ch = '▼'; dir = 'd'; left = rect.left + rect.width / 2 - 12; top = rect.top - 44;
   } else {
-    ch = '▲'; dir = 'u';
-    left = rect.left + rect.width / 2 - 12; top = rect.bottom + 8;
+    ch = '▲'; dir = 'u'; left = rect.left + rect.width / 2 - 12; top = rect.bottom + 8;
   }
   ptr.textContent = ch;
   ptr.className = 'dir-' + dir;
