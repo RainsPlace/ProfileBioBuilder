@@ -239,6 +239,7 @@ select.fi{cursor:pointer}
     <button class="tour-cbtn" id="tour-pause-btn" onclick="tourPause()" title="Pause / Resume">&#9646;&#9646;</button>
     <button class="tour-cbtn" id="tour-next-btn" onclick="tourNext()" title="Next">&#9654;</button>
     <button class="tour-stop" onclick="tourStop()">&#9646;&#9646; Pause for Editing</button>
+    <button class="tour-close" onclick="tourClose()">&#10005; End Tour</button>
   </div>
   <div id="tour-speech"></div>
 </div>
@@ -873,11 +874,12 @@ function closeInst() {
 // ============================================================
 // AUDIO WALKTHROUGH
 // ============================================================
-let TOUR_ACTIVE = false;
-let TOUR_PAUSED = false;
-let TOUR_CUR    = 0;
-let TOUR_TIMER  = null;
-let TOUR_VOICES = [];
+let TOUR_ACTIVE       = false;
+let TOUR_PAUSED       = false;
+let TOUR_CUR          = 0;
+let TOUR_TIMER        = null;
+let TOUR_PANEL_TIMER  = null;
+let TOUR_VOICES       = [];
 
 if(window.speechSynthesis) {
   TOUR_VOICES = window.speechSynthesis.getVoices();
@@ -915,10 +917,10 @@ function demoAddCollapsed(type) {
 const TOUR_STEPS = [
   {
     title: 'Welcome',
-    speech: "Welcome to the Replay Poker Bio Builder. This tool lets you build a formatted, styled profile bio for your Replay Poker account using content blocks. I'll walk you through how every part of the app works, then build a complete demo bio from scratch right inside the editor so you can see exactly what's possible. Take a look at what a finished bio looks like on the right — that live preview updates every time you make a change. Let's get started.",
+    speech: "Welcome to the Replay Poker Bio Builder. This tool lets you build a formatted, styled profile bio for your Replay Poker account using content blocks. I've loaded a sample bio so you can see what this looks like in action. The editor on the left shows the blocks — the top one is open so you can see its fields. The preview on the right shows how that content renders in Replay Poker. I'll walk you through every part of the app, then build a complete demo bio from scratch. Let's get started.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
-      const b1 = demoAddCollapsed('banner');
+      const b1 = demoAdd('banner');
       b1.eyebrow = 'REPLAY POKER PLAYER'; b1.body = "Welcome to my profile! I love the strategy and community of Replay Poker. Find me at the league tables most evenings."; b1.footer = 'FIND ME AT THE TABLES';
       b1.accent = '#c9a84c'; b1.bg = '#0a0e14'; b1.textColor = '#cce0ea';
       const b2 = demoAddCollapsed('divider');
@@ -934,8 +936,12 @@ const TOUR_STEPS = [
   },
   {
     title: 'The Two Panels',
-    speech: "The app is split into two panels. On the left is the Editor Panel, where you add and arrange your content blocks — you can see the block list there now. On the right is the Live Preview, showing exactly how your bio will look when pasted into Replay Poker. Every change you make on the left appears instantly on the right. When you're ready, the Copy HTML button in the top right captures everything and puts it on your clipboard.",
-    action: null
+    speech: "The app has two panels. The arrow is on the editor panel right now — the left side, where you build your bio. The banner block is open there showing its fields: eyebrow, body text, and footer. Those same fields are what you see rendered in the preview on the right. Watch the arrow — it's about to shift to the preview panel. There it goes. That's the live preview — it shows your bio in real time, exactly as it will appear in Replay Poker. Every change you type on the left appears instantly on the right.",
+    action: function() {
+      TOUR_PANEL_TIMER = setTimeout(() => {
+        if(TOUR_ACTIVE && TOUR_CUR === 1) tourPoint('#bio-frame');
+      }, 13000);
+    }
   },
   {
     title: 'How Blocks Work',
@@ -1127,6 +1133,7 @@ function startTour() {
 
 function tourGo(idx) {
   if(TOUR_TIMER) { clearTimeout(TOUR_TIMER); TOUR_TIMER = null; }
+  if(TOUR_PANEL_TIMER) { clearTimeout(TOUR_PANEL_TIMER); TOUR_PANEL_TIMER = null; }
   if(window.speechSynthesis) window.speechSynthesis.cancel();
   tourHidePointer();
   TOUR_CUR = idx;
@@ -1191,6 +1198,7 @@ function tourPause() {
 function tourStop() {
   TOUR_ACTIVE = false; TOUR_PAUSED = false;
   if(TOUR_TIMER) { clearTimeout(TOUR_TIMER); TOUR_TIMER = null; }
+  if(TOUR_PANEL_TIMER) { clearTimeout(TOUR_PANEL_TIMER); TOUR_PANEL_TIMER = null; }
   if(window.speechSynthesis) window.speechSynthesis.cancel();
   // Keep pointer visible — user can see what element is being referenced
   document.getElementById('tour-bar').style.display = 'none';
@@ -1205,6 +1213,7 @@ function tourStop() {
 function tourClose() {
   TOUR_ACTIVE = false; TOUR_PAUSED = false;
   if(TOUR_TIMER) { clearTimeout(TOUR_TIMER); TOUR_TIMER = null; }
+  if(TOUR_PANEL_TIMER) { clearTimeout(TOUR_PANEL_TIMER); TOUR_PANEL_TIMER = null; }
   if(window.speechSynthesis) window.speechSynthesis.cancel();
   tourHidePointer();
   document.getElementById('tour-bar').style.display = 'none';
@@ -1237,7 +1246,7 @@ function tourMiniNav(dir) {
 
 const TOUR_TARGETS = {
   'Welcome':                           '#bio-frame',
-  'The Two Panels':                    '#bio-frame',
+  'The Two Panels':                    '#editor-panel',
   'How Blocks Work':                   '.btn-add',
   'Reordering Blocks':                 '.drag-handle',
   'Color Presets':                     '.presets-row',
