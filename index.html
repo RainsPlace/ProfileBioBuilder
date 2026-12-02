@@ -355,7 +355,7 @@ select.fi{cursor:pointer}
           <li><strong>GitHub (raw links)</strong> — URL must start with <code>raw.githubusercontent.com</code>, not the regular GitHub page URL</li>
           <li><strong>Imgur</strong> — images at <code>i.imgur.com</code> allow hotlinking and work reliably</li>
         </ul>
-        <p>Social media images almost always block hotlinking. <strong>Google Images</strong> links may sometimes work — right-click an image → <em>Open image in new tab</em> and copy that URL (it should end in .jpg or .png, not point to google.com). Results are unpredictable, so test before you finalize. When in doubt, re-upload to Imgur for a guaranteed-working URL.</p>
+        <p>Social media images almost always block hotlinking. <strong>Google Images</strong> links may sometimes work — right-click an image and choose <em>Copy Image Address</em>. The URL should end in .jpg or .png, not point to google.com. Results are unpredictable, so test before you finalize. When in doubt, re-upload to Imgur for a guaranteed-working URL.</p>
       </div>
       <div class="inst-sec">
         <div class="inst-sec-title">About Colors</div>
@@ -621,7 +621,7 @@ function imgFi(label, urlF, altF, bid, urlV, altV) {
         <strong style="color:#8aaabb">Imgur</strong> — images hosted at <code>i.imgur.com</code> allow hotlinking and work reliably in bios.
         <div class="hp-title">❌ Avoid / Use With Caution</div>
         Social media images (Instagram, Facebook, Twitter/X) almost always break due to hotlink protection.<br><br>
-        <strong style="color:#8aaabb">Google Images:</strong> Some links may work — but only if the URL points directly to the image file (ending in .jpg, .png, etc.), not to google.com itself. Right-click an image in Google Images → <em>Open image in new tab</em>, then copy that URL. Results are unpredictable, so test it before finalizing your bio.<br><br>
+        <strong style="color:#8aaabb">Google Images:</strong> Some links may work — but only if the URL points directly to the image file (ending in .jpg, .png, etc.), not to google.com itself. Right-click an image and choose <em>Copy Image Address</em>. Results are unpredictable, so test it before finalizing your bio.<br><br>
         Random website images are generally unreliable. When in doubt, re-upload to Imgur first.
       </div>
       <div class="img-prev-row${hasImg?' show':''}" id="ip-${bid}-${urlF}">
@@ -1054,7 +1054,7 @@ const TOUR_STEPS = [
   },
   {
     title: 'Avatar Block',
-    speech: "The Avatar block places a circular image on the left with text on the right: eyebrow label, bold headline, and body paragraph. For image URLs, Replay Poker forums, GitHub raw links, and Imgur are most reliable. Some Google Images direct links also work — right-click an image, choose Open Image in New Tab, and copy that URL. It should end in dot J-P-G or dot P-N-G. Skip the image entirely and the text section looks fine on its own.",
+    speech: "The Avatar block places a circular image on the left with text on the right: eyebrow label, bold headline, and body paragraph. For image URLs, Replay Poker forums, GitHub raw links, and Imgur are most reliable. Some Google Images direct links also work — right-click an image and choose Copy Image Address. The URL should end in dot J-P-G or dot P-N-G. Skip the image entirely and the text section looks fine on its own.",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b = demoAdd('avatar');
