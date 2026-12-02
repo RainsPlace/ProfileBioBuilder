@@ -174,6 +174,8 @@ select.fi{cursor:pointer}
 .tour-cbtn:disabled:hover{background:rgba(201,168,76,0.1)}
 .tour-stop{padding:4px 12px;border-radius:14px;border:1px solid rgba(201,168,76,0.35);background:rgba(201,168,76,0.1);color:#c9a84c;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background 0.15s;font-family:inherit}
 .tour-stop:hover{background:rgba(201,168,76,0.25)}
+.tour-close{padding:4px 12px;border-radius:14px;border:1px solid rgba(201,168,76,0.25);background:rgba(201,168,76,0.07);color:#aa9977;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all 0.15s;font-family:inherit}
+.tour-close:hover{background:rgba(201,168,76,0.18);color:#c9a84c;border-color:rgba(201,168,76,0.4)}
 /* TOUR MINI NAV STRIP */
 #tour-mini{flex-shrink:0;background:#0a1020;border-bottom:1px solid rgba(201,168,76,0.25);display:none;align-items:center;gap:7px;padding:5px 14px;flex-wrap:wrap}
 .tm-label{font-size:11px;color:#667788;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -183,8 +185,8 @@ select.fi{cursor:pointer}
 .tm-btn:disabled{opacity:0.3;cursor:default;pointer-events:none}
 .tm-btn.tm-resume{border-color:rgba(201,168,76,0.55);background:rgba(201,168,76,0.15)}
 .tm-btn.tm-resume:hover{background:rgba(201,168,76,0.3)}
-.tm-close{padding:3px 10px;border-radius:12px;border:1px solid #2a2a2a;background:transparent;color:#555;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all 0.15s}
-.tm-close:hover{background:#1e1e1e;color:#888;border-color:#444}
+.tm-close{padding:3px 10px;border-radius:12px;border:1px solid rgba(201,168,76,0.22);background:rgba(201,168,76,0.05);color:#aa9977;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all 0.15s}
+.tm-close:hover{background:rgba(201,168,76,0.15);color:#c9a84c;border-color:rgba(201,168,76,0.38)}
 #tour-speech{padding:4px 16px 8px;font-size:11px;color:#8899aa;line-height:1.55;border-top:1px solid #1a2a3a}
 
 /* TOUR POINTER */
@@ -376,6 +378,8 @@ let blocks = [];
 let nid = 1;
 let expanded = new Set();
 let activeTab = 'preview';
+let _preTourBlocks = null;
+let _preTourNid = 1;
 // IMAGE LIBRARY vars (libCache, libTarget, libFolder) — removed for public release
 
 // ============================================================
@@ -1182,7 +1186,9 @@ const TOUR_STEPS = [
 function startTour() {
   if(TOUR_ACTIVE) return;
   if(document.getElementById('tour-mini').style.display !== 'none') { tourResume(); return; }
-  if(blocks.length > 0 && !confirm('The audio walkthrough will replace your current content with demo blocks immediately. Your current bio will be lost. Continue?')) return;
+  if(blocks.length > 0 && !confirm('The audio walkthrough will replace your current content with demo blocks. Continue?')) return;
+  _preTourBlocks = JSON.parse(JSON.stringify(blocks));
+  _preTourNid = nid;
   TOUR_ACTIVE = true; TOUR_PAUSED = false; TOUR_CUR = 0;
   document.getElementById('tour-mini').style.display = 'none';
   document.getElementById('tour-bar').style.display = 'flex';
@@ -1276,6 +1282,12 @@ function tourClose() {
   tourHidePointer();
   document.getElementById('tour-bar').style.display = 'none';
   document.getElementById('tour-mini').style.display = 'none';
+  // Restore editor to pre-tour state (empty on first use; user's content if they had any)
+  blocks = _preTourBlocks !== null ? _preTourBlocks : [];
+  nid = _preTourNid;
+  expanded.clear();
+  _preTourBlocks = null;
+  renderEditor(); renderPreview();
 }
 
 function tourResume() {
