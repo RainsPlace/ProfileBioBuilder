@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Replay Poker Bio Builder</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;background:#111;color:#ddd;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* HEADER */
+.app-header{background:#0d1428;border-bottom:2px solid #c9a84c;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-shrink:0}
+.app-header h1{font-size:18px;color:#c9a84c;font-weight:bold;white-space:nowrap}
+.app-header .sub{font-size:11px;color:#666;letter-spacing:1px;white-space:nowrap}
+.header-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+/* MAIN LAYOUT */
+.app-main{display:flex;flex:1;overflow:hidden}
+
+/* EDITOR PANEL */
+#editor-panel{width:440px;flex-shrink:0;background:#1a1a1a;border-right:1px solid #2a2a2a;display:flex;flex-direction:column;overflow:hidden}
+.editor-toolbar{padding:9px 12px;background:#1f1f1f;border-bottom:1px solid #2a2a2a;display:flex;gap:8px;align-items:center;flex-shrink:0}
+.btn-add{background:#c9a84c;color:#111;border:none;padding:6px 14px;border-radius:4px;font-weight:bold;cursor:pointer;font-size:13px;white-space:nowrap}
+.btn-add:hover{background:#ddbf6a}
+.btn-example{background:#222;border:1px solid #3a3a3a;color:#888;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap}
+.btn-example:hover{background:#2a2a2a;color:#ccc;border-color:#555}
+.editor-blocks{flex:1;overflow-y:auto;padding:8px}
+.editor-empty{text-align:center;color:#444;padding:50px 20px;font-size:13px;line-height:1.8}
+.editor-empty strong{color:#666;display:block;margin-bottom:10px;font-size:15px}
+
+/* BLOCK CARDS */
+.block-card{background:#222;border:1px solid #333;border-radius:6px;margin-bottom:7px;overflow:hidden}
+.block-card.expanded{border-color:#484848}
+.block-header{display:flex;align-items:center;padding:8px 10px;background:#252525;cursor:pointer;user-select:none;gap:8px}
+.block-header:hover{background:#2c2c2c}
+.type-badge{font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#777;background:#1e1e1e;padding:2px 7px;border-radius:3px;flex-shrink:0}
+.block-preview-text{font-size:13px;color:#bbb;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.block-actions{display:flex;gap:3px;flex-shrink:0}
+.block-actions button{background:none;border:1px solid #3a3a3a;color:#666;width:24px;height:24px;border-radius:3px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0}
+.block-actions button:hover{background:#2e2e2e;color:#ccc;border-color:#555}
+.block-actions button:disabled{opacity:0.3;cursor:default}
+.block-actions .del:hover{background:#3a1515;color:#ff6666;border-color:#aa3333}
+.block-body{padding:12px 12px 14px;border-top:1px solid #2e2e2e}
+
+/* FORM FIELDS */
+.fg{margin-bottom:10px}
+.fl{font-size:11px;font-weight:bold;color:#666;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;display:block}
+.fi{width:100%;background:#181818;border:1px solid #333;color:#ddd;padding:6px 8px;border-radius:4px;font-size:13px;outline:none}
+.fi:focus{border-color:#c9a84c}
+.fi::placeholder{color:#444}
+textarea.fi{min-height:68px;resize:vertical;font-family:inherit;line-height:1.5}
+select.fi{cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.checkrow{display:flex;gap:16px;margin-top:2px}
+.checkrow label{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;color:#999;white-space:nowrap}
+
+/* COLORS */
+.colors-box{border:1px solid #2a2a2a;border-radius:4px;padding:10px;margin-bottom:10px;background:#1c1c1c}
+.colors-title{font-size:10px;font-weight:bold;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:9px}
+.color-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.color-row:last-child{margin-bottom:0}
+.color-row>label{font-size:12px;color:#777;width:96px;flex-shrink:0}
+.cpick-wrap{display:flex;align-items:center;gap:6px;flex:1}
+input[type="color"]{width:30px;height:26px;border:1px solid #3a3a3a;border-radius:3px;padding:2px;background:#1a1a1a;cursor:pointer;flex-shrink:0}
+.chex{flex:1;font-family:'Consolas',monospace;font-size:12px;padding:4px 6px;background:#181818;border:1px solid #333;color:#ccc;border-radius:3px;outline:none}
+.chex:focus{border-color:#c9a84c}
+
+/* PRESETS */
+.presets-label{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.presets-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px}
+.pswatch{width:40px;height:26px;border-radius:4px;border:3px solid;cursor:pointer;flex-shrink:0;transition:transform 0.1s,opacity 0.1s}
+.pswatch:hover{transform:scale(1.12)}
+.pswatch:active{transform:scale(0.95)}
+
+/* IMAGE INPUT */
+.img-wrap{display:flex;flex-direction:column;gap:6px}
+.img-url-row{display:flex;gap:6px}
+.img-url-row .fi{flex:1}
+.btn-browse{background:#1e1e30;border:1px solid #3a3a5a;color:#8888bb;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap;flex-shrink:0}
+.btn-browse:hover{background:#252545;border-color:#6666aa}
+.img-prev-row{display:none;align-items:center;gap:8px;padding:6px;background:#181818;border:1px solid #2a2a2a;border-radius:4px}
+.img-prev-row.show{display:flex}
+.img-prev-row img{width:56px;height:56px;object-fit:cover;border-radius:3px;border:1px solid #333;flex-shrink:0}
+.img-prev-url{font-size:10px;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.btn-clear{background:none;border:1px solid #3a3a3a;color:#666;padding:3px 8px;border-radius:3px;cursor:pointer;font-size:11px;flex-shrink:0}
+.btn-clear:hover{background:#3a1515;color:#ff6666;border-color:#aa3333}
+
+/* PREVIEW PANEL */
+#preview-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#0a0a0f}
+.preview-toolbar{padding:9px 16px;background:#111118;border-bottom:1px solid #1e1e2a;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.preview-toolbar h2{font-size:13px;color:#555;flex:1}
+.preview-tabs{display:flex;gap:1px;background:#1a1a1a;padding:1px;border-radius:4px}
+.ptab{padding:4px 12px;font-size:12px;cursor:pointer;border-radius:3px;color:#666;border:none;background:none}
+.ptab.active{background:#222;color:#ccc}
+.btn-copy-html{background:#0d2a0d;border:1px solid #2a5a2a;color:#5aaa5a;padding:6px 14px;border-radius:4px;cursor:pointer;font-size:13px;font-weight:bold;white-space:nowrap}
+.btn-copy-html:hover{background:#122a12;border-color:#4a9a4a}
+.btn-copy-html.ok{background:#1a3a1a;color:#aaffaa;border-color:#5aaa5a}
+
+.preview-container{flex:1;overflow-y:auto;padding:24px 20px;display:flex;justify-content:center;background:#0a0a0f}
+.bio-frame{width:660px;max-width:100%;font-size:14px;line-height:1.4}
+.preview-empty{color:#2a2a2a;text-align:center;padding:70px 20px;font-size:13px;line-height:1.8;width:100%}
+.preview-empty .arrow{font-size:36px;display:block;margin-bottom:12px;color:#222}
+.preview-note{font-size:11px;color:#333;text-align:center;padding:12px 20px;border-top:1px solid #161616;flex-shrink:0}
+
+.html-view{flex:1;overflow:hidden;padding:12px;background:#0d0d0d;display:none}
+.html-out{width:100%;height:100%;background:#111;color:#8a9;border:1px solid #222;padding:12px;font-family:'Consolas','Courier New',monospace;font-size:11px;line-height:1.5;resize:none;outline:none;border-radius:4px}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#1c1c1c;border:1px solid #3a3a3a;border-radius:8px;padding:20px;max-width:95vw;max-height:92vh;display:flex;flex-direction:column}
+.modal-title{font-size:15px;font-weight:bold;color:#ccc;margin-bottom:14px;flex-shrink:0}
+.modal-foot{text-align:right;margin-top:12px;flex-shrink:0}
+.btn-cancel{background:none;border:1px solid #3a3a3a;color:#777;padding:6px 16px;border-radius:4px;cursor:pointer;font-size:13px}
+.btn-cancel:hover{background:#252525;color:#bbb}
+
+/* ADD BLOCK MODAL */
+.block-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:480px}
+.bt-option{background:#222;border:1px solid #333;border-radius:6px;padding:11px;cursor:pointer;display:flex;align-items:flex-start;gap:10px;transition:border-color 0.1s}
+.bt-option:hover{background:#272727;border-color:#c9a84c}
+.bt-option .ico{font-size:18px;flex-shrink:0;margin-top:1px}
+.bt-option .name{font-size:13px;font-weight:bold;color:#ddd;margin-bottom:3px}
+.bt-option .desc{font-size:11px;color:#555;line-height:1.4}
+
+/* IMAGE LIBRARY MODAL */
+.lib-box{width:580px}
+.lib-search-row{display:flex;gap:8px;margin-bottom:10px;flex-shrink:0}
+.lib-search{flex:1;background:#181818;border:1px solid #333;color:#ddd;padding:7px 10px;border-radius:4px;font-size:13px;outline:none}
+.lib-search:focus{border-color:#c9a84c}
+.lib-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;overflow-y:auto;flex:1;min-height:200px;max-height:420px;padding-right:4px}
+.lib-item{cursor:pointer;border:2px solid transparent;border-radius:4px;overflow:hidden;aspect-ratio:1;background:#1a1a1a}
+.lib-item:hover{border-color:#c9a84c}
+.lib-item img{width:100%;height:100%;object-fit:cover;display:block}
+.lib-loading{color:#555;font-size:13px;text-align:center;padding:30px;grid-column:1/-1}
+.lib-folder-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;flex-shrink:0}
+.lib-folder-tab{background:#1e1e1e;border:1px solid #333;color:#777;padding:3px 10px;border-radius:12px;cursor:pointer;font-size:11px}
+.lib-folder-tab:hover{background:#252525;color:#aaa;border-color:#555}
+.lib-folder-tab.active{background:#262010;border-color:#c9a84c;color:#c9a84c}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#1a1a1a}
+::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#444}
+
+@media(max-width:820px){
+  .app-main{flex-direction:column}
+  #editor-panel{width:100%;height:50%;border-right:none;border-bottom:1px solid #2a2a2a}
+  #preview-panel{height:50%}
+  .block-type-grid{grid-template-columns:1fr;width:300px}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <span style="font-size:22px">♠</span>
+  <div>
+    <h1>Replay Bio Builder</h1>
+    <div class="sub">Build your Replay Poker profile bio · copy the HTML · paste it in</div>
+  </div>
+</header>
+
+<main class="app-main">
+  <div id="editor-panel">
+    <div class="editor-toolbar">
+      <button class="btn-add" onclick="openAddModal()">+ Add Block</button>
+      <button class="btn-example" onclick="loadExample()">Load Example</button>
+      <button class="btn-example" onclick="clearAll()" style="color:#664444;border-color:#3a2222">Clear All</button>
+    </div>
+    <div class="editor-blocks" id="editor-blocks">
+      <div class="editor-empty">
+        <strong>Your bio is empty</strong>
+        Click <strong style="color:#c9a84c">+ Add Block</strong> to start building.<br>
+        Each block becomes a styled section in your Replay bio.<br><br>
+        Or try <strong style="color:#aaa">Load Example</strong> to see what's possible.
+      </div>
+    </div>
+  </div>
+
+  <div id="preview-panel">
+    <div class="preview-toolbar">
+      <h2>Live Preview</h2>
+      <div class="preview-tabs">
+        <button class="ptab active" id="ptab-preview" onclick="switchTab('preview')">Preview</button>
+        <button class="ptab" id="ptab-html" onclick="switchTab('html')">HTML</button>
+      </div>
+      <button class="btn-copy-html" id="copy-btn" onclick="copyHTML()">📋 Copy HTML</button>
+    </div>
+    <div id="view-preview" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+      <div class="preview-container">
+        <div class="bio-frame" id="bio-frame">
+          <div class="preview-empty">
+            <span class="arrow">←</span>
+            Add blocks to see your bio preview here
+          </div>
+        </div>
+      </div>
+      <div class="preview-note">This preview simulates how your bio appears on Replay Poker · Copy the HTML above and paste it into your profile bio field</div>
+    </div>
+    <textarea class="html-out" id="html-out" readonly style="display:none;flex:1;margin:12px;border-radius:4px" placeholder="Your HTML will appear here..."></textarea>
+  </div>
+</main>
+
+<!-- ADD BLOCK MODAL -->
+<div class="modal-overlay" id="add-modal" onclick="if(event.target===this)closeAddModal()">
+  <div class="modal-box">
+    <div class="modal-title">Choose a Block Type</div>
+    <div class="block-type-grid" id="bt-grid"></div>
+    <div class="modal-foot"><button class="btn-cancel" onclick="closeAddModal()">Cancel</button></div>
+  </div>
+</div>
+
+<!-- IMAGE LIBRARY MODAL -->
+<div class="modal-overlay" id="lib-modal" onclick="if(event.target===this)closeLibModal()">
+  <div class="modal-box lib-box">
+    <div class="modal-title">🖼 Browse Image Library</div>
+    <div class="lib-search-row">
+      <input class="lib-search" id="lib-search" placeholder="Search images by name or folder..." oninput="filterLib()">
+    </div>
+    <div class="lib-folder-tabs" id="lib-folders"></div>
+    <div class="lib-grid" id="lib-grid"><div class="lib-loading">Loading...</div></div>
+    <div class="modal-foot"><button class="btn-cancel" onclick="closeLibModal()">Cancel</button></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let blocks = [];
+let nid = 1;
+let expanded = new Set();
+let activeTab = 'preview';
+let libCache = null;      // [{name, path, url, folder}]
+let libTarget = null;     // {bid, field}
+let libFolder = 'All';
+
+// ============================================================
+// BLOCK TYPE DEFINITIONS
+// ============================================================
+const BT = {
+  banner: {
+    label:'Banner', icon:'📢',
+    desc:'Intro or outro box — header label, body paragraph, footer label',
+    def:{ eyebrow:'YOUR TITLE HERE', body:'Tell people who you are on Replay Poker.', footer:'SUBTITLE HERE', accent:'#c9a84c', bg:'#0a0e14', textColor:'#cce0ea' }
+  },
+  card: {
+    label:'Card', icon:'🃏',
+    desc:'Content card with optional image, title, subtitle, body, and footer',
+    def:{ label:'SECTION LABEL', imageUrl:'', imageAlt:'', title:'Card Title', subtitle:'Card subtitle line', body:'Write your content here.', footerLabel:'Details:', footerText:'Your footer text', accent:'#c9a84c', bg:'#0a0e14', titleColor:'#ffffff', textColor:'#cce0ea' }
+  },
+  divider: {
+    label:'Divider', icon:'━',
+    desc:'Thick horizontal section separator with centered text',
+    def:{ text:'SECTION BREAK', accent:'#c9a84c', bg:'#111100' }
+  },
+  avatar: {
+    label:'Avatar', icon:'👤',
+    desc:'Circular profile image with eyebrow label, headline, and body text',
+    def:{ imageUrl:'', imageAlt:'', eyebrow:'ABOUT ME', headline:'Your Headline Here', body:'Tell people a little about yourself.', size:'110', accent:'#c9a84c', headlineColor:'#ffffff', textColor:'#cce0ea' }
+  },
+  quote: {
+    label:'Quote', icon:'💬',
+    desc:'Quote box with header label, italic quote text, and attribution',
+    def:{ header:'A WORD FROM ME', quote:'Your quote or motto goes here.', attribution:'Your Username', accent:'#c9a84c', bg:'#0a0e14', textColor:'#e8f4f8' }
+  },
+  text: {
+    label:'Text', icon:'¶',
+    desc:'Simple styled paragraph — headline, tagline, or any centered text',
+    def:{ text:'Your text here', size:'14', color:'#c9a84c', align:'center', bold:false, italic:false, uppercase:false, letterSpacing:'0px' }
+  }
+};
+
+// ============================================================
+// COLOR PRESETS
+// ============================================================
+const PRESETS = [
+  { n:'Gold Navy',  a:'#c9a84c', bg:'#0a0e14', t:'#cce0ea',  ti:'#ffffff',  h:'#ffffff'  },
+  { n:'Dusty Blue', a:'#ddccbb', bg:'#102535', t:'#b8d4dc',  ti:'#d4ccbb',  h:'#d4ccbb'  },
+  { n:'Warm Tan',   a:'#ccaa88', bg:'#0d1640', t:'#eed8c0',  ti:'#eed8c0',  h:'#eed8c0'  },
+  { n:'Peach Dark', a:'#f9cb9c', bg:'#0d1016', t:'#b8d4dc',  ti:'#f9cb9c',  h:'#f9cb9c'  },
+  { n:'Deep Amber', a:'#c8956a', bg:'#0d1520', t:'#f9cb9c',  ti:'#f9cb9c',  h:'#f9cb9c'  },
+  { n:'Deep Plum',  a:'#cc9966', bg:'#100d20', t:'#eecc99',  ti:'#eecc99',  h:'#eecc99'  },
+  { n:'Rose Dark',  a:'#ea9999', bg:'#140808', t:'#b8d4dc',  ti:'#ea9999',  h:'#ea9999'  },
+  { n:'Gold Black', a:'#ffcc00', bg:'#111000', t:'#b8d4dc',  ti:'#ffcc00',  h:'#ffcc00'  },
+  { n:'Steel Blue', a:'#4a90d9', bg:'#0d1a2a', t:'#d0e8ff',  ti:'#90c8ff',  h:'#90c8ff'  },
+  { n:'Emerald',    a:'#5aaa6a', bg:'#0a1a0a', t:'#c0e8c0',  ti:'#8ad898',  h:'#8ad898'  },
+  { n:'Purple',     a:'#9966cc', bg:'#1a0d2a', t:'#e0c8f8',  ti:'#cc99ff',  h:'#cc99ff'  },
+  { n:'Teal',       a:'#3ab8b8', bg:'#081818', t:'#c0f0f0',  ti:'#7adada',  h:'#7adada'  },
+];
+
+// ============================================================
+// FACTORY
+// ============================================================
+function mkBlock(type) {
+  return { id: nid++, type, ...JSON.parse(JSON.stringify(BT[type].def)) };
+}
+
+// ============================================================
+// RENDER EDITOR
+// ============================================================
+function renderEditor() {
+  const c = document.getElementById('editor-blocks');
+  if (!blocks.length) {
+    c.innerHTML = `<div class="editor-empty"><strong>Your bio is empty</strong>Click <strong style="color:#c9a84c">+ Add Block</strong> to start building.<br>Each block becomes a styled section in your Replay bio.<br><br>Or try <strong style="color:#aaa">Load Example</strong> to see what's possible.</div>`;
+    return;
+  }
+  c.innerHTML = blocks.map((b, i) => renderBlockCard(b, i)).join('');
+}
+
+function renderBlockCard(b, i) {
+  const ex = expanded.has(b.id);
+  const info = BT[b.type];
+  return `<div class="block-card${ex?' expanded':''}" id="bc-${b.id}">
+    <div class="block-header" onclick="toggleBlock(${b.id})">
+      <span class="type-badge">${info.icon} ${info.label}</span>
+      <span class="block-preview-text">${ea(previewText(b))}</span>
+      <div class="block-actions" onclick="event.stopPropagation()">
+        <button onclick="moveBlock(${b.id},-1)" title="Move up" ${i===0?'disabled':''}>▲</button>
+        <button onclick="moveBlock(${b.id},1)" title="Move down" ${i===blocks.length-1?'disabled':''}>▼</button>
+        <button class="del" onclick="removeBlock(${b.id})" title="Delete">✕</button>
+      </div>
+    </div>
+    ${ex ? `<div class="block-body">${blockForm(b)}</div>` : ''}
+  </div>`;
+}
+
+function previewText(b) {
+  switch(b.type) {
+    case 'banner':  return b.eyebrow || 'Banner';
+    case 'card':    return b.title || b.label || 'Card';
+    case 'divider': return b.text || 'Divider';
+    case 'avatar':  return b.headline || b.eyebrow || 'Avatar';
+    case 'quote':   return b.quote ? ('"' + b.quote.slice(0,45) + (b.quote.length>45?'…':'"')) : 'Quote';
+    case 'text':    return b.text || 'Text';
+    default:        return 'Block';
+  }
+}
+
+function blockForm(b) {
+  let h = '';
+  // Presets
+  h += `<div class="presets-label">Quick Color Presets</div><div class="presets-row">`;
+  PRESETS.forEach((p,i) => {
+    h += `<div class="pswatch" title="${p.n}" style="background:${p.bg};border-color:${p.a}" onclick="applyPreset(${b.id},${i})"></div>`;
+  });
+  h += `</div>`;
+
+  // Type-specific fields
+  switch(b.type) {
+    case 'banner':
+      h += fi('Eyebrow / Header Label','eyebrow',b.id,b.eyebrow,'text','e.g. PRIVATE LEAGUE ORGANIZER');
+      h += fi('Body Text','body',b.id,b.body,'textarea','Main bio paragraph...');
+      h += fi('Footer Label','footer',b.id,b.footer,'text','e.g. SUBTITLE HERE');
+      h += colorBox(b,['accent','bg','textColor']);
+      break;
+    case 'card':
+      h += fi('Eyebrow Label','label',b.id,b.label,'text','e.g. LEAGUE 1 — NORDIC WARRIORS');
+      h += imgFi('Card Image (optional)','imageUrl','imageAlt',b.id,b.imageUrl,b.imageAlt);
+      h += fi('Title','title',b.id,b.title,'text','Card title');
+      h += fi('Subtitle','subtitle',b.id,b.subtitle,'text','e.g. Individual Points League — 20,000 Chips');
+      h += fi('Body Text','body',b.id,b.body,'textarea','Description...');
+      h += `<div class="row2">${fi('Footer Label','footerLabel',b.id,b.footerLabel,'text','e.g. Schedule:')}${fi('Footer Text','footerText',b.id,b.footerText,'text','Details here')}</div>`;
+      h += colorBox(b,['accent','bg','titleColor','textColor']);
+      break;
+    case 'divider':
+      h += fi('Divider Text','text',b.id,b.text,'text','e.g. SECTION 2 OF 5');
+      h += colorBox(b,['accent','bg']);
+      break;
+    case 'avatar':
+      h += imgFi('Avatar Image','imageUrl','imageAlt',b.id,b.imageUrl,b.imageAlt);
+      h += fi('Image Size (px)','size',b.id,b.size,'number','110');
+      h += fi('Eyebrow Label','eyebrow',b.id,b.eyebrow,'text','e.g. ABOUT ME');
+      h += fi('Headline','headline',b.id,b.headline,'text','e.g. Grandfather — Craftsman — Poker Lifer');
+      h += fi('Body Text','body',b.id,b.body,'textarea','Tell people about yourself...');
+      h += colorBox(b,['accent','headlineColor','textColor']);
+      break;
+    case 'quote':
+      h += fi('Header Label','header',b.id,b.header,'text','e.g. A WORD OF ADVICE');
+      h += fi('Quote Text','quote',b.id,b.quote,'textarea','Your quote...');
+      h += fi('Attribution','attribution',b.id,b.attribution,'text','e.g. — YourUsername');
+      h += colorBox(b,['accent','bg','textColor']);
+      break;
+    case 'text':
+      h += fi('Text Content','text',b.id,b.text,'text','Your text');
+      h += `<div class="row2">
+        <div class="fg"><label class="fl">Font Size</label>
+          <select class="fi" onchange="upd(${b.id},'size',this.value)">
+            ${['9','10','11','12','13','14','15','16','18','20','22','24','28','32'].map(s=>`<option value="${s}"${b.size==s?' selected':''}>${s}px</option>`).join('')}
+          </select></div>
+        <div class="fg"><label class="fl">Alignment</label>
+          <select class="fi" onchange="upd(${b.id},'align',this.value)">
+            <option value="left"${b.align==='left'?' selected':''}>Left</option>
+            <option value="center"${b.align==='center'?' selected':''}>Center</option>
+            <option value="right"${b.align==='right'?' selected':''}>Right</option>
+          </select></div>
+      </div>`;
+      h += `<div class="fg"><label class="fl">Letter Spacing</label>
+        <select class="fi" onchange="upd(${b.id},'letterSpacing',this.value)">
+          <option value="0px"${b.letterSpacing==='0px'?' selected':''}>Normal</option>
+          <option value="1px"${b.letterSpacing==='1px'?' selected':''}>Wide (1px)</option>
+          <option value="3px"${b.letterSpacing==='3px'?' selected':''}>Wider (3px)</option>
+          <option value="4px"${b.letterSpacing==='4px'?' selected':''}>Widest (4px)</option>
+        </select></div>`;
+      h += `<div class="fg checkrow">
+        <label><input type="checkbox"${b.bold?' checked':''} onchange="upd(${b.id},'bold',this.checked)"> Bold</label>
+        <label><input type="checkbox"${b.italic?' checked':''} onchange="upd(${b.id},'italic',this.checked)"> Italic</label>
+        <label><input type="checkbox"${b.uppercase?' checked':''} onchange="upd(${b.id},'uppercase',this.checked)"> UPPERCASE</label>
+      </div>`;
+      h += colorBox(b,['color']);
+      break;
+  }
+  return h;
+}
+
+function fi(label, field, bid, val, type, ph, inputType) {
+  const id = `f-${bid}-${field}`;
+  const v = ea(val??'');
+  if(type==='textarea') return `<div class="fg"><label class="fl" for="${id}">${label}</label><textarea class="fi" id="${id}" placeholder="${ea(ph||'')}" oninput="upd(${bid},'${field}',this.value)">${eh(val??'')}</textarea></div>`;
+  return `<div class="fg"><label class="fl" for="${id}">${label}</label><input type="${inputType||type||'text'}" class="fi" id="${id}" value="${v}" placeholder="${ea(ph||'')}" oninput="upd(${bid},'${field}',this.value)"></div>`;
+}
+
+function imgFi(label, urlF, altF, bid, urlV, altV) {
+  const hasImg = urlV && urlV.trim();
+  return `<div class="fg"><label class="fl">${label}</label>
+    <div class="img-wrap">
+      <div class="img-url-row">
+        <input type="text" class="fi" id="iu-${bid}-${urlF}" value="${ea(urlV||'')}" placeholder="Paste image URL..." oninput="updImg(${bid},'${urlF}',this.value)">
+        <button class="btn-browse" onclick="openLib(${bid},'${urlF}')">🖼 Browse</button>
+      </div>
+      <div class="img-prev-row${hasImg?' show':''}" id="ip-${bid}-${urlF}">
+        <img src="${ea(urlV||'')}" id="it-${bid}-${urlF}" alt="Preview" onerror="document.getElementById('ip-${bid}-${urlF}').classList.remove('show')">
+        <span class="img-prev-url">${eh(urlV||'')}</span>
+        <button class="btn-clear" onclick="clearImg(${bid},'${urlF}')">✕ Clear</button>
+      </div>
+      <input type="text" class="fi" id="ia-${bid}-${altF}" value="${ea(altV||'')}" placeholder="Alt text (e.g. Nordic Warriors)" oninput="upd(${bid},'${altF}',this.value)" style="margin-top:4px">
+    </div>
+  </div>`;
+}
+
+const CLB = { accent:'Accent / Border', bg:'Background', textColor:'Body Text', titleColor:'Title', headlineColor:'Headline', color:'Text Color' };
+
+function colorBox(b, fields) {
+  let h = `<div class="colors-box"><div class="colors-title">Colors</div>`;
+  fields.forEach(f => {
+    const v = b[f] || '#888888';
+    h += `<div class="color-row"><label>${CLB[f]||f}</label>
+      <div class="cpick-wrap">
+        <input type="color" value="${v}" id="cp-${b.id}-${f}" oninput="updCp(${b.id},'${f}',this.value)">
+        <input type="text" class="chex" value="${v}" id="ch-${b.id}-${f}" oninput="updCh(${b.id},'${f}',this.value)" maxlength="7" spellcheck="false">
+      </div>
+    </div>`;
+  });
+  return h + `</div>`;
+}
+
+// ============================================================
+// BLOCK ACTIONS
+// ============================================================
+function toggleBlock(id) {
+  expanded.has(id) ? expanded.delete(id) : expanded.add(id);
+  renderEditor();
+}
+
+function addBlock(type) {
+  const b = mkBlock(type);
+  blocks.push(b);
+  expanded.add(b.id);
+  closeAddModal();
+  renderEditor();
+  renderPreview();
+  setTimeout(() => {
+    const c = document.getElementById('editor-blocks');
+    c.scrollTop = c.scrollHeight;
+  }, 30);
+}
+
+function removeBlock(id) {
+  if(!confirm('Remove this block?')) return;
+  blocks = blocks.filter(b => b.id !== id);
+  expanded.delete(id);
+  renderEditor();
+  renderPreview();
+}
+
+function moveBlock(id, dir) {
+  const i = blocks.findIndex(b => b.id === id);
+  const ni = i + dir;
+  if(ni < 0 || ni >= blocks.length) return;
+  [blocks[i], blocks[ni]] = [blocks[ni], blocks[i]];
+  renderEditor();
+  renderPreview();
+}
+
+function upd(id, field, val) {
+  const b = blocks.find(b => b.id === id);
+  if(!b) return;
+  b[field] = val;
+  renderPreview();
+  const pt = document.querySelector(`#bc-${id} .block-preview-text`);
+  if(pt) pt.textContent = previewText(b);
+}
+
+function updImg(id, field, val) {
+  upd(id, field, val);
+  const row = document.getElementById(`ip-${id}-${field}`);
+  const thumb = document.getElementById(`it-${id}-${field}`);
+  const urlTxt = row?.querySelector('.img-prev-url');
+  if(val && val.trim()) {
+    thumb.src = val;
+    thumb.onload = () => row.classList.add('show');
+    thumb.onerror = () => row.classList.remove('show');
+    if(urlTxt) urlTxt.textContent = val;
+  } else {
+    row.classList.remove('show');
+    if(urlTxt) urlTxt.textContent = '';
+  }
+}
+
+function clearImg(id, field) {
+  const inp = document.getElementById(`iu-${id}-${field}`);
+  if(inp) inp.value = '';
+  updImg(id, field, '');
+}
+
+function updCp(id, field, val) {
+  upd(id, field, val);
+  const h = document.getElementById(`ch-${id}-${field}`);
+  if(h) h.value = val;
+}
+
+function updCh(id, field, val) {
+  if(!/^#[0-9a-fA-F]{6}$/.test(val)) return;
+  upd(id, field, val);
+  const p = document.getElementById(`cp-${id}-${field}`);
+  if(p) p.value = val;
+}
+
+function applyPreset(id, pi) {
+  const b = blocks.find(b => b.id === id);
+  if(!b) return;
+  const p = PRESETS[pi];
+  if(b.type === 'text') {
+    b.color = p.a;
+  } else {
+    if('accent'       in b) b.accent       = p.a;
+    if('bg'           in b) b.bg           = p.bg;
+    if('textColor'    in b) b.textColor    = p.t;
+    if('titleColor'   in b) b.titleColor   = p.ti;
+    if('headlineColor'in b) b.headlineColor= p.h;
+  }
+  renderEditor();
+  renderPreview();
+}
+
+function clearAll() {
+  if(!blocks.length) return;
+  if(!confirm('Clear all blocks and start over?')) return;
+  blocks = []; expanded.clear(); nid = 1;
+  renderEditor(); renderPreview();
+}
+
+// ============================================================
+// HTML GENERATION
+// ============================================================
+function genHTML() {
+  return blocks.map(htmlBlock).join('\n\n');
+}
+
+function htmlBlock(b) {
+  switch(b.type) {
+    case 'banner':  return htmlBanner(b);
+    case 'card':    return htmlCard(b);
+    case 'divider': return htmlDivider(b);
+    case 'avatar':  return htmlAvatar(b);
+    case 'quote':   return htmlQuote(b);
+    case 'text':    return htmlText(b);
+    default:        return '';
+  }
+}
+
+function nl(s){ return String(s||'').replace(/\n/g,'<br>'); }
+
+function htmlBanner(b) {
+  return `<p style="font-size:9px;letter-spacing:3px;color:${b.accent};font-weight:bold;margin:0;padding:4px 8px 2px;border-top:2px solid ${b.accent};border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg};text-align:center;text-transform:uppercase">${b.eyebrow}</p>
+<p style="font-size:15px;line-height:1.6;color:${b.textColor};margin:0;padding:6px 10px 2px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg}">${nl(b.body)}</p>
+<p style="font-size:9px;letter-spacing:3px;color:${b.accent};font-weight:bold;margin:0 0 10px;padding:3px 8px 4px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};border-bottom:2px solid ${b.accent};background:${b.bg};text-align:center;text-transform:uppercase">${b.footer}</p>`;
+}
+
+function htmlCard(b) {
+  const imgRow = b.imageUrl
+    ? `\n<p style="font-size:18px;font-weight:bold;color:${b.titleColor};margin:0;padding:8px 8px 2px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};border-bottom:2px solid ${b.accent};background:${b.bg};text-align:center"><img src="${b.imageUrl}" alt="${b.imageAlt||''}" style="width:200px;display:inline-block;border:0"></p>`
+    : '';
+  return `<p style="font-size:9px;letter-spacing:3px;color:${b.accent};font-weight:bold;margin:0;padding:4px 8px 2px;border-top:2px solid ${b.accent};border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg};text-transform:uppercase">${b.label}</p>${imgRow}
+<p style="font-size:18px;font-weight:bold;color:${b.titleColor};margin:0;padding:4px 8px 2px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg}">${b.title}</p>
+<p style="font-size:11px;letter-spacing:2px;color:${b.accent};margin:0;padding:2px 8px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg};text-transform:uppercase">${b.subtitle}</p>
+<p style="font-size:15px;line-height:1.6;color:${b.textColor};margin:0;padding:4px 8px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg}">${nl(b.body)}</p>
+<p style="font-size:14px;color:${b.accent};margin:0;padding:2px 8px 6px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};border-bottom:2px solid ${b.accent};background:${b.bg}"><strong>${b.footerLabel}</strong> <span style="color:${b.textColor}">${b.footerText}</span></p>`;
+}
+
+function htmlDivider(b) {
+  return `<p style="font-size:13px;color:${b.accent};font-weight:bold;margin:4px 0;padding:5px 12px;border-top:5px solid ${b.accent};border-bottom:5px solid ${b.accent};background:${b.bg};text-align:center;letter-spacing:3px;text-transform:uppercase">${b.text}</p>`;
+}
+
+function htmlAvatar(b) {
+  const sz = parseInt(b.size)||110;
+  const r = Math.round(sz/2);
+  const img = b.imageUrl
+    ? `<p style="text-align:center;margin:10px 0 4px;padding:0;line-height:normal"><img src="${b.imageUrl}" alt="${b.imageAlt||''}" style="display:inline-block;width:${sz}px;height:${sz}px;object-fit:cover;border-radius:${r}px;border:3px solid ${b.accent}"></p>\n`
+    : '';
+  return `${img}<p style="font-size:10px;letter-spacing:4px;color:${b.accent};font-weight:bold;margin:4px 0 2px;padding:0;text-align:center;text-transform:uppercase">${b.eyebrow}</p>
+<p style="font-size:18px;font-weight:bold;color:${b.headlineColor};margin:0 0 4px;padding:0;text-align:center">${b.headline}</p>
+<p style="font-size:15px;line-height:1.6;color:${b.textColor};text-align:center;margin:0 0 8px;padding:0">${nl(b.body)}</p>`;
+}
+
+function htmlQuote(b) {
+  return `<p style="font-size:9px;letter-spacing:3px;color:${b.accent};font-weight:bold;margin:0;padding:4px 8px 2px;border-top:2px solid ${b.accent};border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg};text-align:center;text-transform:uppercase">${b.header}</p>
+<p style="font-size:15px;line-height:1.7;color:${b.textColor};margin:0;padding:6px 12px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg};font-style:italic;text-align:center">"${nl(b.quote)}"</p>
+<p style="font-size:14px;color:${b.accent};font-weight:bold;margin:0 0 10px;padding:2px 8px 6px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};border-bottom:2px solid ${b.accent};background:${b.bg};text-align:center">${b.attribution}</p>`;
+}
+
+function htmlText(b) {
+  const st = [
+    `font-size:${b.size||14}px`,
+    `color:${b.color||'#c9a84c'}`,
+    `margin:6px 0`,`padding:0`,
+    `text-align:${b.align||'center'}`,
+    b.bold?'font-weight:bold':null,
+    b.italic?'font-style:italic':null,
+    b.uppercase?'text-transform:uppercase':null,
+    b.letterSpacing&&b.letterSpacing!=='0px'?`letter-spacing:${b.letterSpacing}`:null,
+  ].filter(Boolean).join(';');
+  return `<p style="${st}">${b.text}</p>`;
+}
+
+// ============================================================
+// PREVIEW
+// ============================================================
+function renderPreview() {
+  const html = genHTML();
+  const frame = document.getElementById('bio-frame');
+  const out = document.getElementById('html-out');
+  if(!html) {
+    frame.innerHTML = `<div class="preview-empty"><span class="arrow">←</span>Add blocks to see your bio preview here</div>`;
+  } else {
+    frame.innerHTML = html;
+  }
+  if(out) out.value = html;
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  const pv = document.getElementById('view-preview');
+  const hv = document.getElementById('html-out');
+  if(tab === 'preview') {
+    pv.style.display = 'flex';
+    hv.style.display = 'none';
+  } else {
+    pv.style.display = 'none';
+    hv.style.display = 'block';
+  }
+  document.getElementById('ptab-preview').classList.toggle('active', tab==='preview');
+  document.getElementById('ptab-html').classList.toggle('active', tab==='html');
+}
+
+function copyHTML() {
+  const html = genHTML();
+  if(!html) { alert('Nothing to copy — add some blocks first.'); return; }
+  const btn = document.getElementById('copy-btn');
+  const done = () => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = '📋 Copy HTML'; btn.classList.remove('ok'); }, 2200);
+  };
+  if(navigator.clipboard) {
+    navigator.clipboard.writeText(html).then(done).catch(() => fallbackCopy(html, done));
+  } else {
+    fallbackCopy(html, done);
+  }
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); cb(); } catch(e) { alert('Copy failed — switch to HTML tab and copy manually.'); }
+  document.body.removeChild(ta);
+}
+
+// ============================================================
+// ADD BLOCK MODAL
+// ============================================================
+function openAddModal() {
+  document.getElementById('bt-grid').innerHTML = Object.entries(BT).map(([t,i]) =>
+    `<div class="bt-option" onclick="addBlock('${t}')">
+      <span class="ico">${i.icon}</span>
+      <div><div class="name">${i.label}</div><div class="desc">${i.desc}</div></div>
+    </div>`
+  ).join('');
+  document.getElementById('add-modal').classList.add('open');
+}
+function closeAddModal() {
+  document.getElementById('add-modal').classList.remove('open');
+}
+
+// ============================================================
+// IMAGE LIBRARY MODAL
+// ============================================================
+let libAllImages = [];
+let libCurrentFolder = 'All';
+
+async function openLib(bid, field) {
+  libTarget = { bid, field };
+  libCurrentFolder = 'All';
+  document.getElementById('lib-modal').classList.add('open');
+  document.getElementById('lib-search').value = '';
+
+  if(libCache) { renderLibGrid(libCache); buildFolderTabs(libCache); return; }
+
+  document.getElementById('lib-grid').innerHTML = '<div class="lib-loading">Fetching images from GitHub...</div>';
+  document.getElementById('lib-folders').innerHTML = '';
+
+  try {
+    const imgs = await fetchLibImages('RainsPlace','ImageSpace');
+    libCache = imgs;
+    libAllImages = imgs;
+    buildFolderTabs(imgs);
+    renderLibGrid(imgs);
+  } catch(e) {
+    document.getElementById('lib-grid').innerHTML = `<div class="lib-loading" style="color:#a44">Could not load image library.<br><small>${e.message}</small><br><br>Paste an image URL directly instead.</div>`;
+  }
+}
+
+async function fetchLibImages(owner, repo) {
+  const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
+  if(!r.ok) throw new Error(`GitHub API ${r.status}`);
+  const items = await r.json();
+
+  const rootImgs = items
+    .filter(i => i.type==='file' && /\.(png|jpg|jpeg|gif|webp)$/i.test(i.name))
+    .map(i => ({ name:i.name, path:i.path, url:i.download_url, folder:'Root' }));
+
+  const dirs = items.filter(i => i.type==='dir');
+  const subResults = await Promise.allSettled(dirs.map(async d => {
+    const r2 = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodeURIComponent(d.path)}`);
+    if(!r2.ok) return [];
+    const sub = await r2.json();
+    return sub
+      .filter(i => i.type==='file' && /\.(png|jpg|jpeg|gif|webp)$/i.test(i.name))
+      .map(i => ({ name:i.name, path:i.path, url:i.download_url, folder:d.name }));
+  }));
+
+  return [...rootImgs, ...subResults.filter(r=>r.status==='fulfilled').flatMap(r=>r.value)];
+}
+
+function buildFolderTabs(imgs) {
+  const folders = ['All', ...new Set(imgs.map(i=>i.folder).filter(f=>f!=='Root'))].sort();
+  document.getElementById('lib-folders').innerHTML = folders.map(f =>
+    `<div class="lib-folder-tab${f===libCurrentFolder?' active':''}" onclick="setLibFolder('${f.replace(/'/g,"\\'")}')">${f}</div>`
+  ).join('');
+}
+
+function setLibFolder(f) {
+  libCurrentFolder = f;
+  buildFolderTabs(libCache);
+  filterLib();
+}
+
+function filterLib() {
+  if(!libCache) return;
+  const q = document.getElementById('lib-search').value.toLowerCase();
+  let imgs = libCache;
+  if(libCurrentFolder !== 'All') imgs = imgs.filter(i => i.folder === libCurrentFolder);
+  if(q) imgs = imgs.filter(i => i.name.toLowerCase().includes(q) || i.path.toLowerCase().includes(q));
+  renderLibGrid(imgs);
+}
+
+function renderLibGrid(imgs) {
+  const g = document.getElementById('lib-grid');
+  if(!imgs.length) { g.innerHTML = '<div class="lib-loading">No images match.</div>'; return; }
+  g.innerHTML = imgs.map(img =>
+    `<div class="lib-item" onclick="pickLibImg('${img.url.replace(/'/g,"\\'")}')" title="${ea(img.name)}">
+      <img src="${ea(img.url)}" alt="${ea(img.name)}" loading="lazy" onerror="this.parentElement.style.display='none'">
+    </div>`
+  ).join('');
+}
+
+function pickLibImg(url) {
+  if(!libTarget) return;
+  const { bid, field } = libTarget;
+  const b = blocks.find(b => b.id === bid);
+  if(b) b[field] = url;
+  const inp = document.getElementById(`iu-${bid}-${field}`);
+  if(inp) inp.value = url;
+  updImg(bid, field, url);
+  renderPreview();
+  closeLibModal();
+}
+
+function closeLibModal() {
+  document.getElementById('lib-modal').classList.remove('open');
+}
+
+// ============================================================
+// LOAD EXAMPLE
+// ============================================================
+function loadExample() {
+  if(blocks.length && !confirm('This will replace your current bio. Continue?')) return;
+  blocks = []; expanded.clear(); nid = 1;
+
+  const b1 = mkBlock('banner');
+  b1.eyebrow = 'REPLAY POKER PLAYER'; b1.body = "Hi, I'm a passionate poker player who loves the competitive spirit of Replay Poker. Send me a friend request if you'd like to play — always happy to meet new opponents!"; b1.footer = 'NLHE · OMAHA · STUD';
+
+  const b2 = mkBlock('divider');
+  b2.text = 'MY FAVORITE GAMES';
+
+  const b3 = mkBlock('card');
+  b3.label = 'FAVORITE GAME'; b3.title = "No-Limit Hold'em"; b3.subtitle = "My Go-To Game"; b3.body = "I've been playing NLHE for years. Love the mix of strategy and psychology. Always looking for a great game — come join me at the tables!"; b3.footerLabel = 'Best at:'; b3.footerText = "Tournaments and Sit-N-Go's";
+
+  const b4 = mkBlock('avatar');
+  b4.eyebrow = 'ABOUT ME'; b4.headline = 'Poker Player · Night Owl · Coffee Enthusiast'; b4.body = "Playing poker for fun and the thrill of competition. Happy to chat strategy, share tips, or just play a friendly game. See you at the tables!";
+
+  const b5 = mkBlock('quote');
+  b5.header = 'MY MOTTO'; b5.quote = 'Play every hand like it matters, and treat every player with respect.'; b5.attribution = '— Your Username';
+
+  const b6 = mkBlock('text');
+  b6.text = 'See You At The Tables!'; b6.size = '11'; b6.uppercase = true; b6.letterSpacing = '3px';
+
+  blocks = [b1, b2, b3, b4, b5, b6];
+  expanded.add(b1.id);
+  renderEditor(); renderPreview();
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function eh(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function ea(s){ return String(s??'').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape'){ closeAddModal(); closeLibModal(); }
+});
+
+// INIT
+renderEditor();
+renderPreview();
+</script>
+</body>
+</html>
