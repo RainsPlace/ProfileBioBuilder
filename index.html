@@ -298,10 +298,10 @@ const PRESETS = [
   { n:'Deep Plum',  a:'#cc9966', bg:'#100d20', t:'#eecc99',  ti:'#eecc99',  h:'#eecc99'  },
   { n:'Rose Dark',  a:'#ea9999', bg:'#140808', t:'#b8d4dc',  ti:'#ea9999',  h:'#ea9999'  },
   { n:'Gold Black', a:'#ffcc00', bg:'#111000', t:'#b8d4dc',  ti:'#ffcc00',  h:'#ffcc00'  },
-  { n:'Muted Blue',  a:'#6699aa', bg:'#0d1a2a', t:'#c0dde8',  ti:'#99bbcc',  h:'#99bbcc'  },
-  { n:'Emerald',    a:'#5aaa6a', bg:'#0a1a0a', t:'#c0e8c0',  ti:'#8ad898',  h:'#8ad898'  },
-  { n:'Muted Purple',a:'#9988bb', bg:'#1a0d2a', t:'#ddd0ee',  ti:'#bbaacc',  h:'#bbaacc'  },
-  { n:'Soft Teal',  a:'#88ccdd', bg:'#081818', t:'#c8e8ee',  ti:'#99ccdd',  h:'#99ccdd'  },
+  { n:'Pale Blue',   a:'#aabbcc', bg:'#0d1828', t:'#c8d8e8',  ti:'#aabbcc',  h:'#aabbcc'  },
+  { n:'Olive',       a:'#aabb88', bg:'#0a1200', t:'#c8d8b8',  ti:'#aabb88',  h:'#aabb88'  },
+  { n:'Soft Lilac',  a:'#aa99bb', bg:'#1a0d2a', t:'#ddd0ee',  ti:'#bbaacc',  h:'#bbaacc'  },
+  { n:'Dusty Mauve', a:'#bb99aa', bg:'#18080d', t:'#ddc8d4',  ti:'#bb99aa',  h:'#bb99aa'  },
 ];
 
 // ============================================================
@@ -478,7 +478,7 @@ const CLB = { accent:'Accent / Border', bg:'Background', textColor:'Body Text', 
 
 function colorBox(b, fields) {
   let h = `<div class="colors-box"><div class="colors-title">Colors</div>
-  <div class="clr-replay-warn">⚠ Replay rejects bright, saturated blues &amp; purples — the entire border or text declaration gets stripped, not just the color. If a color vanishes in your bio, switch to a muted tone or warm color.</div>`;
+  <div class="clr-replay-warn">⚠ Replay color rule: the red channel must be ≥ 170 (first two hex digits AA or higher). Most greens, blues, and purples fail — the entire border or text declaration disappears. All presets here are tested safe. For custom colors: warm tones are safest; cool tones must start with #AA or #BB.</div>`;
   fields.forEach(f => {
     const v = b[f] || '#888888';
     h += `<div class="color-row"><label>${CLB[f]||f}</label>
