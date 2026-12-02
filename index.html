@@ -874,7 +874,7 @@ function tourPickVoice() {
   return voices.find(v => v.lang.startsWith('en') && /female/i.test(v.name)) || null;
 }
 
-// Helper used only by tour demo steps — adds a block without rendering yet
+// Helper used only by tour demo steps — adds expanded block without rendering yet
 function demoAdd(type) {
   const def = JSON.parse(JSON.stringify(BT[type].def));
   TEXT_FIELDS.forEach(f => { if(f in def) def[f] = ''; });
@@ -883,62 +883,127 @@ function demoAdd(type) {
   expanded.add(b.id);
   return b;
 }
+// Adds a collapsed block (visible in list but form not open)
+function demoAddCollapsed(type) {
+  const def = JSON.parse(JSON.stringify(BT[type].def));
+  TEXT_FIELDS.forEach(f => { if(f in def) def[f] = ''; });
+  const b = { id: nid++, type, ...def };
+  blocks.push(b);
+  return b;
+}
 
 const TOUR_STEPS = [
   {
     title: 'Welcome',
-    speech: "Welcome to the Replay Poker Bio Builder. This tool lets you build a formatted, styled profile bio for your Replay Poker account using content blocks. I'll walk you through how every part of the app works, then build a complete demo bio from scratch right inside the editor so you can see exactly what's possible. Let's get started.",
-    action: null
+    speech: "Welcome to the Replay Poker Bio Builder. This tool lets you build a formatted, styled profile bio for your Replay Poker account using content blocks. I'll walk you through how every part of the app works, then build a complete demo bio from scratch right inside the editor so you can see exactly what's possible. Take a look at what a finished bio looks like on the right — that live preview updates every time you make a change. Let's get started.",
+    action: function() {
+      blocks = []; nid = 1; expanded.clear();
+      const b1 = demoAddCollapsed('banner');
+      b1.eyebrow = 'REPLAY POKER PLAYER'; b1.body = "Welcome to my profile! I love the strategy and community of Replay Poker. Find me at the league tables most evenings."; b1.footer = 'FIND ME AT THE TABLES';
+      b1.accent = '#c9a84c'; b1.bg = '#0a0e14'; b1.textColor = '#cce0ea';
+      const b2 = demoAddCollapsed('divider');
+      b2.text = 'MY LEAGUES'; b2.accent = '#c9a84c'; b2.bg = '#111100';
+      const b3 = demoAddCollapsed('card');
+      b3.label = 'LEAGUE'; b3.title = 'Nordic Warriors'; b3.subtitle = 'Friday Night Tournament Series'; b3.body = "A competitive points-based league — weekly Friday games with a great group of regulars."; b3.footerLabel = 'Schedule:'; b3.footerText = 'Fridays at 7pm Central';
+      b3.accent = '#c9a84c'; b3.bg = '#0a0e14'; b3.titleColor = '#ffffff'; b3.textColor = '#cce0ea';
+      const b4 = demoAddCollapsed('quote');
+      b4.header = 'MY MOTTO'; b4.quote = 'Play every hand like it matters, and treat every player with respect.'; b4.attribution = '— AceHighRain';
+      b4.accent = '#c9a84c'; b4.bg = '#0a0e14'; b4.textColor = '#e8f4f8';
+      renderEditor(); renderPreview();
+    }
   },
   {
     title: 'The Two Panels',
-    speech: "The app is split into two panels. On the left is the Editor Panel, where you add and arrange your content blocks. On the right is the Live Preview, which shows in real time exactly how your bio will look when pasted into Replay Poker. Every change you make on the left appears instantly on the right. When you're ready, the Copy HTML button at the top right captures everything and puts it on your clipboard.",
+    speech: "The app is split into two panels. On the left is the Editor Panel, where you add and arrange your content blocks — you can see the block list there now. On the right is the Live Preview, showing exactly how your bio will look when pasted into Replay Poker. Every change you make on the left appears instantly on the right. When you're ready, the Copy HTML button in the top right captures everything and puts it on your clipboard.",
     action: null
   },
   {
     title: 'How Blocks Work',
-    speech: "Your bio is built from blocks — each block is a self-contained styled section. Click the plus Add Block button to open the block picker and choose a type. Once added, click the block header to expand it and fill in the content. Leave any field blank and it's simply skipped in the output. You can stack as many blocks as you like in any order.",
+    speech: "Your bio is built from blocks — each block is a self-contained styled section, like the ones you see listed on the left. Click the plus Add Block button to open the block picker and choose a type. Once added, click the block header to expand it and fill in the content. Leave any field blank and it's simply skipped in the output. You can stack as many blocks as you like in any order.",
     action: null
   },
   {
     title: 'Reordering Blocks',
-    speech: "To rearrange your bio, drag a block by the grip handle on the left side of its header — the six-dot icon — or click the up and down arrows that appear on the right side of each block header. The Live Preview updates instantly so you can see the new order right away.",
+    speech: "To rearrange your bio, drag a block by the grip handle on the left side of its header — the six-dot icon you can see on each block row. Or click the up and down arrows on the right side of each block header. The Live Preview updates instantly so you can see the new order right away.",
     action: null
   },
   {
     title: 'Color Presets',
-    speech: "Every block has a Colors section with individual color pickers for the accent, background, and text. At the top of that section are twelve Quick Color Presets. Click any swatch to apply a matching palette to that block in one click. All colors in this app have been individually tested inside Replay Poker's bio system and confirmed to work — Replay's filter silently strips certain colors, so we've limited the picker to only the ones that pass.",
-    action: null
+    speech: "Now let me show you the color controls — I'll open the first block so you can see inside. Every block has a Colors section with individual color pickers for the accent, background, and text. At the very top of that section are twelve Quick Color Presets. Click any swatch to apply a matching color palette to that block in one click. All colors here have been individually tested inside Replay Poker's bio system and confirmed to work — Replay's filter silently strips certain colors, so we've limited the picker to only the ones that pass.",
+    action: function() {
+      if(blocks.length > 0) { expanded.add(blocks[0].id); renderEditor(); }
+    }
   },
   {
     title: 'Banner Block',
-    speech: "The Banner block creates a full-width bordered box — perfect as the opening statement at the top of your bio. It has three sections: an Eyebrow label in small all-caps letters at the top, a Body paragraph in the middle where you describe yourself, and a Footer label at the bottom, also in small caps. Use it to introduce your Replay username, the leagues you play in, or your poker style.",
-    action: null
+    speech: "Now let me show you each block type one at a time. First: the Banner block. It creates a full-width bordered box — the classic opening statement for a bio. You can see it here, expanded and ready to edit. It has three fields: the Eyebrow at the top in small all-caps letters, the Body paragraph in the middle where you describe yourself, and a Footer label at the bottom, also in small caps. Use it to introduce yourself, list the leagues you play in, or set the tone for your whole profile.",
+    action: function() {
+      blocks = []; nid = 1; expanded.clear();
+      const b = demoAdd('banner');
+      b.eyebrow = 'REPLAY POKER PLAYER';
+      b.body = "Welcome to my profile! I love poker strategy, the community at Replay, and the thrill of a well-timed bluff.";
+      b.footer = 'FIND ME AT THE LEAGUE TABLES';
+      b.accent = '#c9a84c'; b.bg = '#0a0e14'; b.textColor = '#cce0ea';
+      renderEditor(); renderPreview();
+    }
   },
   {
     title: 'Card Block',
-    speech: "The Card block is the most versatile block in the builder. It has a section label, an optional image with alt text, a title, a subtitle, a body paragraph, and a footer with a label and a value line. Use cards for each league you play in, your tournament achievements, or anything you want to call out in its own section. Cards stack neatly and all share the same color theme.",
-    action: null
+    speech: "Next: the Card block — the most versatile block in the builder. Here it is expanded so you can see all its fields. It has a section label at the top in small caps, an optional image with alt text, a title, a subtitle, a body paragraph, and a footer with a label and a value line. Cards are great for featuring your leagues, your achievements, your stats — anything you want to call out in its own styled section. Stack multiple cards and they all share your color theme.",
+    action: function() {
+      blocks = []; nid = 1; expanded.clear();
+      const b = demoAdd('card');
+      b.label = 'ABOUT ME'; b.title = 'My Poker Journey'; b.subtitle = 'Playing competitively since 2019';
+      b.body = "Started with casual ring games, moved to tournaments, and never looked back. Always happy to chat strategy and share tips!";
+      b.footerLabel = 'Specialty:'; b.footerText = 'No-Limit Hold\'em Tournaments';
+      b.accent = '#c9a84c'; b.bg = '#0a0e14'; b.titleColor = '#ffffff'; b.textColor = '#cce0ea';
+      renderEditor(); renderPreview();
+    }
   },
   {
     title: 'Divider Block',
-    speech: "The Divider block is a simple full-width separator with centered text. It draws a styled horizontal bar across your bio and labels what comes next. For example: My Leagues, About Me, or Stats. It outputs as a single compact paragraph so it doesn't take up much vertical space in your bio.",
-    action: null
+    speech: "The Divider block is a simple full-width separator with centered text — take a look at how compact and clean it is. It draws a styled horizontal bar across your bio and labels what section comes next. Use it to split your bio into named sections like My Leagues, About Me, or Stats. It outputs as a single compact line in your bio so it doesn't take up much vertical space.",
+    action: function() {
+      blocks = []; nid = 1; expanded.clear();
+      const b = demoAdd('divider');
+      b.text = 'MY LEAGUES'; b.accent = '#c9a84c'; b.bg = '#111100';
+      renderEditor(); renderPreview();
+    }
   },
   {
     title: 'Avatar Block',
-    speech: "The Avatar block places a circular image on the left side with text on the right. It has an eyebrow label, a large headline, and a body paragraph. If you have an image URL from Replay forums, GitHub raw links, or Imgur, paste it in. If you skip the image, the text section still looks great on its own. This block works well as a personal introduction near the top of your bio.",
-    action: null
+    speech: "The Avatar block places a circular profile image on the left side with styled text on the right — you can see the layout in the form here. It has an eyebrow label, a large bold headline, and a body paragraph. If you have an image URL from Replay forums, GitHub, or Imgur, paste it in. If you skip the image entirely, the text section still looks great on its own. This block works especially well as a personal introduction block near the top of your bio.",
+    action: function() {
+      blocks = []; nid = 1; expanded.clear();
+      const b = demoAdd('avatar');
+      b.eyebrow = 'ABOUT ME'; b.headline = 'Poker Player · Night Owl · Strategist';
+      b.body = "Passionate about the mental game and the Replay community. Find me at the tables most evenings — always up for a challenge!";
+      b.accent = '#c9a84c'; b.headlineColor = '#ffffff'; b.textColor = '#cce0ea';
+      renderEditor(); renderPreview();
+    }
   },
   {
     title: 'Quote Block',
-    speech: "The Quote block displays a styled quote with a header label above, the quote text in italics in the middle, and an attribution line at the bottom. Use it for a favorite poker saying, your personal motto, or a memorable line from a big win. It makes a strong closing block — place it near the bottom of your bio for a memorable finish.",
-    action: null
+    speech: "The Quote block gives you a styled call-out with a header label above, the quote text in italics in the middle, and an attribution line at the bottom. Here it is with some content filled in so you can see how it renders in the preview. Use it for a favorite poker saying, your personal motto, or any memorable line. It makes a strong closing block — it tends to leave a lasting impression when placed near the bottom of your bio.",
+    action: function() {
+      blocks = []; nid = 1; expanded.clear();
+      const b = demoAdd('quote');
+      b.header = 'WORDS TO PLAY BY';
+      b.quote = 'The cards you are dealt are only the starting point. How you play them is everything.';
+      b.attribution = '— Anonymous';
+      b.accent = '#c9a84c'; b.bg = '#0a0e14'; b.textColor = '#e8f4f8';
+      renderEditor(); renderPreview();
+    }
   },
   {
     title: 'Text Block',
-    speech: "The Text block is the simplest option — just a single styled line. You control the font size, color, alignment, bold, italic, uppercase formatting, and letter spacing independently. Great for a one-liner tagline, a quick callout, or a friendly closing note at the very end of your bio.",
-    action: null
+    speech: "Last block type: the Text block — the simplest option in the builder. Just a single styled line, and you can see all its controls right here. Font size, color, alignment, bold, italic, uppercase, and letter spacing are all set independently. It's perfect for a one-liner tagline, a small label, or a friendly closing note at the very end of your bio. Small but powerful — a lot of personality fits in one line.",
+    action: function() {
+      blocks = []; nid = 1; expanded.clear();
+      const b = demoAdd('text');
+      b.text = 'See You At The Tables!'; b.size = '14'; b.color = '#c9a84c'; b.align = 'center'; b.bold = true; b.uppercase = true; b.letterSpacing = '3px';
+      renderEditor(); renderPreview();
+    }
   },
   {
     title: 'Demo — Starting Fresh',
@@ -1032,7 +1097,7 @@ const TOUR_STEPS = [
 
 function startTour() {
   if(TOUR_ACTIVE) return;
-  if(blocks.length > 0 && !confirm('The audio walkthrough will clear your current bio when the demo section begins (around step 12). Your current blocks will be lost. Continue?')) return;
+  if(blocks.length > 0 && !confirm('The audio walkthrough will replace your current content with demo blocks immediately. Your current bio will be lost. Continue?')) return;
   TOUR_ACTIVE = true; TOUR_PAUSED = false; TOUR_CUR = 0;
   document.getElementById('tour-bar').style.display = 'flex';
   tourGo(0);
@@ -1107,26 +1172,26 @@ function tourStop() {
 }
 
 const TOUR_TARGETS = {
-  'Welcome':                       'header.app-header',
-  'The Two Panels':                '#editor-panel',
-  'How Blocks Work':               '.btn-add',
-  'Reordering Blocks':             '#editor-blocks',
-  'Color Presets':                 '#editor-blocks',
-  'Banner Block':                  '.btn-add',
-  'Card Block':                    '.btn-add',
-  'Divider Block':                 '.btn-add',
-  'Avatar Block':                  '.btn-add',
-  'Quote Block':                   '.btn-add',
-  'Text Block':                    '.btn-add',
-  'Demo — Starting Fresh':    '#editor-blocks',
-  'Demo — Banner Block':      '.block-card:last-child',
-  'Demo — Section Divider':   '.block-card:last-child',
-  'Demo — Nordic Warriors Card': '.block-card:last-child',
-  'Demo — Early Birds Card':  '.block-card:last-child',
-  'Demo — About Me Divider':  '.block-card:last-child',
-  'Demo — Quote Block':       '.block-card:last-child',
-  'Demo — Closing Text':      '.block-card:last-child',
-  'Your Bio is Ready':             '#copy-btn',
+  'Welcome':                           '#bio-frame',
+  'The Two Panels':                    '#bio-frame',
+  'How Blocks Work':                   '.btn-add',
+  'Reordering Blocks':                 '.drag-handle',
+  'Color Presets':                     '.presets-row',
+  'Banner Block':                      '.block-card:first-child',
+  'Card Block':                        '.block-card:first-child',
+  'Divider Block':                     '.block-card:first-child',
+  'Avatar Block':                      '.block-card:first-child',
+  'Quote Block':                       '.block-card:first-child',
+  'Text Block':                        '.block-card:first-child',
+  'Demo — Starting Fresh':        '#editor-blocks',
+  'Demo — Banner Block':          '.block-card:last-child',
+  'Demo — Section Divider':       '.block-card:last-child',
+  'Demo — Nordic Warriors Card':  '.block-card:last-child',
+  'Demo — Early Birds Card':      '.block-card:last-child',
+  'Demo — About Me Divider':      '.block-card:last-child',
+  'Demo — Quote Block':           '.block-card:last-child',
+  'Demo — Closing Text':          '.block-card:last-child',
+  'Your Bio is Ready':                 '#copy-btn',
 };
 
 function tourHidePointer() {
