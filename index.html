@@ -115,6 +115,15 @@ select.fi{cursor:pointer}
 .btn-copy-html{background:#0d2a0d;border:1px solid #2a5a2a;color:#5aaa5a;padding:6px 14px;border-radius:4px;cursor:pointer;font-size:13px;font-weight:bold;white-space:nowrap}
 .btn-copy-html:hover{background:#122a12;border-color:#4a9a4a}
 .btn-copy-html.ok{background:#1a3a1a;color:#aaffaa;border-color:#5aaa5a}
+.btn-edit-html{background:#181818;border:1px solid #333;color:#778877;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;display:none}
+.btn-edit-html:hover{background:#222;border-color:#558855;color:#99bb99}
+.btn-edit-html.active{border-color:#c9a84c;color:#c9a84c;background:#1a1a0a}
+.btn-apply-html{background:#0d2a0d;border:1px solid #2a5a2a;color:#5aaa5a;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;display:none}
+.btn-apply-html:hover{background:#122a12;border-color:#4a9a4a}
+.btn-cancel-html,.btn-reset-html{background:none;border:1px solid #3a3a3a;color:#666;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap;display:none}
+.btn-cancel-html:hover,.btn-reset-html:hover{background:#252525;color:#bbb}
+.html-out.editing{color:#cce0ea;border-color:#c9a84c;background:#111118}
+.html-out.custom-active{color:#aac8aa;border-color:#3a5a3a}
 
 .preview-container{flex:1;overflow-y:auto;padding:24px 20px;display:flex;justify-content:center;background:#0a0a0f}
 .bio-frame{width:660px;max-width:100%;font-size:14px;line-height:1.4}
@@ -282,7 +291,15 @@ select.fi{cursor:pointer}
         <button class="ptab active" id="ptab-preview" onclick="switchTab('preview')">Preview</button>
         <button class="ptab" id="ptab-html" onclick="switchTab('html')">HTML</button>
       </div>
+      <button class="btn-edit-html" id="btn-edit-html" onclick="enterHtmlEdit()" title="Edit HTML directly">✏ Edit</button>
+      <button class="btn-apply-html" id="btn-apply-html" onclick="applyHtmlEdit()" title="Apply changes to preview">✓ Apply</button>
+      <button class="btn-cancel-html" id="btn-cancel-html" onclick="cancelHtmlEdit()" title="Discard edits">✕ Cancel</button>
+      <button class="btn-reset-html" id="btn-reset-html" onclick="resetCustomHTML()" title="Return to block-generated HTML">⟳ Reset</button>
       <button class="btn-copy-html" id="copy-btn" onclick="copyHTML()">📋 Copy HTML</button>
+    </div>
+    <div id="html-edit-banner" style="display:none;padding:5px 16px;background:#0a1a0a;border-bottom:1px solid #2a4a2a;font-size:11px;color:#5a9a5a;flex-shrink:0">
+      ✏ Custom HTML active — block changes are not reflected in the preview ·
+      <button onclick="resetCustomHTML()" style="background:none;border:none;color:#77cc77;cursor:pointer;font-size:11px;text-decoration:underline;padding:0 0 0 4px;font-family:inherit">⟳ Reset to Blocks</button>
     </div>
     <div id="view-preview" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
       <div class="preview-container">
@@ -381,6 +398,8 @@ let blocks = [];
 let nid = 1;
 let expanded = new Set();
 let activeTab = 'preview';
+let _htmlEditMode = false;
+let _customHTML = null;
 let _preTourBlocks = null;
 let _preTourNid = 1;
 let _userEditedDuringTour = false;
@@ -756,6 +775,7 @@ function clearAll() {
   if(!blocks.length) return;
   if(!confirm('Clear all blocks and start over?')) return;
   blocks = []; expanded.clear(); nid = 1;
+  _clearCustomHTML();
   renderEditor(); renderPreview();
 }
 
@@ -851,9 +871,14 @@ function htmlText(b) {
 // PREVIEW
 // ============================================================
 function renderPreview() {
+  if(_htmlEditMode) return;
   const html = genHTML();
   const frame = document.getElementById('bio-frame');
   const out = document.getElementById('html-out');
+  if(_customHTML !== null) {
+    frame.innerHTML = _customHTML || `<div class="preview-empty"><span class="arrow">←</span>Add blocks to see your bio preview here</div>`;
+    return;
+  }
   if(!html) {
     frame.innerHTML = `<div class="preview-empty"><span class="arrow">←</span>Add blocks to see your bio preview here</div>`;
   } else {
@@ -863,22 +888,33 @@ function renderPreview() {
 }
 
 function switchTab(tab) {
+  if(tab !== 'html' && _htmlEditMode) applyHtmlEdit();
   activeTab = tab;
   const pv = document.getElementById('view-preview');
   const hv = document.getElementById('html-out');
+  const hasCustom = _customHTML !== null;
   if(tab === 'preview') {
     pv.style.display = 'flex';
     hv.style.display = 'none';
+    document.getElementById('btn-edit-html').style.display = 'none';
+    document.getElementById('btn-apply-html').style.display = 'none';
+    document.getElementById('btn-cancel-html').style.display = 'none';
+    document.getElementById('btn-reset-html').style.display = 'none';
   } else {
     pv.style.display = 'none';
     hv.style.display = 'block';
+    if(!_htmlEditMode) {
+      document.getElementById('btn-edit-html').style.display = 'inline-block';
+      document.getElementById('btn-reset-html').style.display = hasCustom ? 'inline-block' : 'none';
+    }
   }
   document.getElementById('ptab-preview').classList.toggle('active', tab==='preview');
   document.getElementById('ptab-html').classList.toggle('active', tab==='html');
 }
 
 function copyHTML() {
-  const html = genHTML();
+  const html = _customHTML !== null ? _customHTML
+    : (_htmlEditMode ? document.getElementById('html-out').value : genHTML());
   if(!html) { alert('Nothing to copy — add some blocks first.'); return; }
   const btn = document.getElementById('copy-btn');
   const done = () => {
@@ -902,6 +938,80 @@ function fallbackCopy(text, cb) {
   ta.select();
   try { document.execCommand('copy'); cb(); } catch(e) { alert('Copy failed — switch to HTML tab and copy manually.'); }
   document.body.removeChild(ta);
+}
+
+// ============================================================
+// HTML EDIT MODE
+// ============================================================
+function enterHtmlEdit() {
+  _htmlEditMode = true;
+  const out = document.getElementById('html-out');
+  out.removeAttribute('readonly');
+  out.classList.add('editing');
+  out.focus();
+  document.getElementById('btn-edit-html').style.display = 'none';
+  document.getElementById('btn-reset-html').style.display = 'none';
+  document.getElementById('btn-apply-html').style.display = 'inline-block';
+  document.getElementById('btn-cancel-html').style.display = 'inline-block';
+}
+
+function applyHtmlEdit() {
+  const out = document.getElementById('html-out');
+  _customHTML = out.value;
+  _htmlEditMode = false;
+  out.setAttribute('readonly', '');
+  out.classList.remove('editing');
+  out.classList.add('custom-active');
+  document.getElementById('btn-apply-html').style.display = 'none';
+  document.getElementById('btn-cancel-html').style.display = 'none';
+  document.getElementById('btn-edit-html').style.display = 'inline-block';
+  document.getElementById('btn-edit-html').classList.add('active');
+  document.getElementById('btn-reset-html').style.display = 'inline-block';
+  document.getElementById('html-edit-banner').style.display = 'block';
+  document.getElementById('bio-frame').innerHTML = _customHTML || `<div class="preview-empty"><span class="arrow">←</span>Add blocks to see your bio preview here</div>`;
+}
+
+function cancelHtmlEdit() {
+  _htmlEditMode = false;
+  const out = document.getElementById('html-out');
+  out.setAttribute('readonly', '');
+  out.classList.remove('editing');
+  document.getElementById('btn-apply-html').style.display = 'none';
+  document.getElementById('btn-cancel-html').style.display = 'none';
+  document.getElementById('btn-edit-html').style.display = 'inline-block';
+  const hasCustom = _customHTML !== null;
+  document.getElementById('btn-reset-html').style.display = hasCustom ? 'inline-block' : 'none';
+  if(hasCustom) {
+    out.classList.add('custom-active');
+    document.getElementById('btn-edit-html').classList.add('active');
+    out.value = _customHTML;
+  } else {
+    out.value = genHTML();
+  }
+}
+
+function resetCustomHTML() {
+  _customHTML = null;
+  _htmlEditMode = false;
+  const out = document.getElementById('html-out');
+  out.setAttribute('readonly', '');
+  out.classList.remove('editing', 'custom-active');
+  out.value = genHTML();
+  document.getElementById('btn-edit-html').classList.remove('active');
+  document.getElementById('btn-reset-html').style.display = 'none';
+  document.getElementById('btn-apply-html').style.display = 'none';
+  document.getElementById('btn-cancel-html').style.display = 'none';
+  document.getElementById('html-edit-banner').style.display = 'none';
+  if(activeTab === 'html') {
+    document.getElementById('btn-edit-html').style.display = 'inline-block';
+  }
+  const html = genHTML();
+  document.getElementById('bio-frame').innerHTML = html || `<div class="preview-empty"><span class="arrow">←</span>Add blocks to see your bio preview here</div>`;
+}
+
+function _clearCustomHTML() {
+  if(_customHTML === null && !_htmlEditMode) return;
+  resetCustomHTML();
 }
 
 // ============================================================
@@ -1397,6 +1507,7 @@ function tourPoint(selector) {
 function loadExample() {
   if(blocks.length && !confirm('This will replace your current bio. Continue?')) return;
   blocks = []; expanded.clear(); nid = 1;
+  _clearCustomHTML();
 
   const b1 = mkBlock('banner');
   b1.eyebrow = 'REPLAY POKER PLAYER'; b1.body = "Hi, I'm a passionate poker player who loves the competitive spirit of Replay Poker. Send me a friend request if you'd like to play — always happy to meet new opponents!"; b1.footer = 'NLHE · OMAHA · STUD';
@@ -1490,7 +1601,7 @@ function eh(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function ea(s){ return String(s??'').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
 document.addEventListener('keydown', e => {
-  if(e.key==='Escape'){ closeAddModal(); closeSwPicker(); closeInst(); }
+  if(e.key==='Escape'){ closeAddModal(); closeSwPicker(); closeInst(); if(_htmlEditMode) cancelHtmlEdit(); }
 });
 
 // ============================================================
