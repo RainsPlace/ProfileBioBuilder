@@ -1123,7 +1123,7 @@ function demoAddCollapsed(type) {
 const TOUR_STEPS = [
   {
     title: 'Welcome',
-    speech: "Replay Poker Bio Builder creates a styled profile bio using content blocks. The editor on the left shows the blocks — the top one is open with its fields visible. The preview on the right shows how the content renders inside Replay Poker. This tour covers every part of the app, then builds a complete demo bio from scratch.",
+    speech: "Hi! I'm River, your guide for the Replay Poker Bio Builder. This editor lets you build a beautiful, styled profile bio for your Replay Poker page — no coding needed. I'll walk you through all seven block types, the color and style tools, and we'll finish by building a complete example bio together. The editor is on the left, and the live preview is on the right — every change you make updates the preview instantly. Let's get started!",
     action: function() {
       blocks = []; nid = 1; expanded.clear();
       const b1 = demoAdd('banner');
@@ -1348,6 +1348,12 @@ function startTour() {
   TOUR_ACTIVE = true; TOUR_PAUSED = false; TOUR_CUR = 0;
   document.getElementById('tour-mini').style.display = 'none';
   document.getElementById('tour-bar').style.display = 'flex';
+  // Prime the TTS engine with a silent utterance so the first word isn't clipped
+  if(window.speechSynthesis) {
+    const primer = new SpeechSynthesisUtterance(' ');
+    primer.volume = 0;
+    window.speechSynthesis.speak(primer);
+  }
   tourGo(0);
 }
 
