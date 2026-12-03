@@ -950,9 +950,17 @@ function switchTab(tab) {
 }
 
 function copyHTML() {
-  const html = _customHTML !== null ? _customHTML
+  let html = _customHTML !== null ? _customHTML
     : (_htmlEditMode ? document.getElementById('html-out').value : genHTML());
   if(!html) { alert('Nothing to copy — add some blocks first.'); return; }
+  // Embed block state so it can be restored when pasted back
+  if(_customHTML === null && !_htmlEditMode && blocks.length) {
+    html = html.replace(/\n?<!-- ProfileBioBuilder:[A-Za-z0-9+\/=]+ -->/g, '');
+    try {
+      const state = btoa(unescape(encodeURIComponent(JSON.stringify({v:1, blocks:blocks, nid:nid}))));
+      html += '\n<!-- ProfileBioBuilder:' + state + ' -->';
+    } catch(e) {}
+  }
   const btn = document.getElementById('copy-btn');
   const done = () => {
     btn.textContent = '✓ Copied!';
@@ -994,7 +1002,36 @@ function enterHtmlEdit() {
 
 function applyHtmlEdit() {
   const out = document.getElementById('html-out');
-  _customHTML = out.value;
+  const raw = out.value;
+
+  // Check for embedded block state — restore editor if found
+  const m = raw.match(/<!--\s*ProfileBioBuilder:([A-Za-z0-9+\/=]+)\s*-->/);
+  if(m) {
+    try {
+      const data = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      if(data.v === 1 && Array.isArray(data.blocks)) {
+        _htmlEditMode = false;
+        _customHTML = null;
+        out.setAttribute('readonly', '');
+        out.classList.remove('editing', 'custom-active');
+        document.getElementById('btn-edit-html').classList.remove('active');
+        document.getElementById('btn-apply-html').style.display = 'none';
+        document.getElementById('btn-cancel-html').style.display = 'none';
+        document.getElementById('btn-reset-html').style.display = 'none';
+        document.getElementById('html-edit-banner').style.display = 'none';
+        blocks = data.blocks;
+        nid = data.nid || (blocks.length ? Math.max(...blocks.map(b => b.id)) + 1 : 1);
+        expanded.clear();
+        renderEditor();
+        renderPreview();
+        switchTab('preview');
+        return;
+      }
+    } catch(e) {}
+  }
+
+  // No state found — apply as custom HTML
+  _customHTML = raw;
   _htmlEditMode = false;
   out.setAttribute('readonly', '');
   out.classList.remove('editing');
