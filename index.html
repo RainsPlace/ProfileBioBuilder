@@ -85,6 +85,14 @@ select.fi{cursor:pointer}
 .pswatch:hover{transform:scale(1.12)}
 .pswatch:active{transform:scale(0.95)}
 
+/* TEXT STYLE BOX */
+.textstyle-box{border:1px solid #2a2a2a;border-radius:4px;padding:10px;margin-bottom:10px;background:#1c1c1c}
+.ts-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.ts-row:last-child{margin-bottom:0}
+.ts-lbl{font-size:12px;color:#777;width:60px;flex-shrink:0}
+.ts-select{flex:1}
+.ts-check{display:flex;align-items:center;gap:4px;cursor:pointer;font-size:13px;color:#999;white-space:nowrap;user-select:none}
+
 /* IMAGE INPUT */
 .img-wrap{display:flex;flex-direction:column;gap:6px}
 .img-url-row{display:flex;gap:6px}
@@ -412,32 +420,32 @@ const BT = {
   banner: {
     label:'Banner', icon:'📢',
     desc:'Intro or outro box — header label, body paragraph, footer label',
-    def:{ eyebrow:'YOUR TITLE HERE', body:'Tell people who you are on Replay Poker.', footer:'SUBTITLE HERE', accent:'#c9a84c', bg:'#0a0e14', textColor:'#cce0ea' }
+    def:{ eyebrow:'YOUR TITLE HERE', body:'Tell people who you are on Replay Poker.', footer:'SUBTITLE HERE', accent:'#c9a84c', bg:'#0a0e14', textColor:'#cce0ea', bodySize:'15', bodyBold:false, bodyItalic:false }
   },
   card: {
     label:'Card', icon:'🃏',
     desc:'Content card with optional image, title, subtitle, body, and footer',
-    def:{ label:'SECTION LABEL', imageUrl:'', imageAlt:'', title:'Card Title', subtitle:'Card subtitle line', body:'Write your content here.', footerLabel:'Details:', footerText:'Your footer text', accent:'#c9a84c', bg:'#0a0e14', titleColor:'#ffffff', textColor:'#cce0ea' }
+    def:{ label:'SECTION LABEL', imageUrl:'', imageAlt:'', title:'Card Title', subtitle:'Card subtitle line', body:'Write your content here.', footerLabel:'Details:', footerText:'Your footer text', accent:'#c9a84c', bg:'#0a0e14', titleColor:'#ffffff', textColor:'#cce0ea', titleSize:'18', titleBold:true, titleItalic:false, bodySize:'15', bodyBold:false, bodyItalic:false }
   },
   divider: {
     label:'Divider', icon:'━',
     desc:'Thick horizontal section separator with centered text',
-    def:{ text:'SECTION BREAK', accent:'#c9a84c', bg:'#111100' }
+    def:{ text:'SECTION BREAK', accent:'#c9a84c', bg:'#111100', textSize:'13', textBold:true, textItalic:false }
   },
   avatar: {
     label:'Avatar', icon:'👤',
     desc:'Circular profile image with eyebrow label, headline, and body text',
-    def:{ imageUrl:'', imageAlt:'', eyebrow:'ABOUT ME', headline:'Your Headline Here', body:'Tell people a little about yourself.', size:'110', accent:'#c9a84c', headlineColor:'#ffffff', textColor:'#cce0ea' }
+    def:{ imageUrl:'', imageAlt:'', eyebrow:'ABOUT ME', headline:'Your Headline Here', body:'Tell people a little about yourself.', size:'110', accent:'#c9a84c', headlineColor:'#ffffff', textColor:'#cce0ea', headlineSize:'18', headlineBold:true, headlineItalic:false, bodySize:'15', bodyBold:false, bodyItalic:false }
   },
   image: {
     label:'Image', icon:'🖼',
     desc:'Standalone image — circle, square, rounded, or full-width with optional caption',
-    def:{ imageUrl:'', imageAlt:'', caption:'', size:'200', shape:'rounded', align:'center', accent:'#c9a84c', captionColor:'#aaaaaa' }
+    def:{ imageUrl:'', imageAlt:'', caption:'', size:'200', shape:'rounded', align:'center', accent:'#c9a84c', captionColor:'#aaaaaa', captionSize:'12', captionBold:false, captionItalic:true }
   },
   quote: {
     label:'Quote', icon:'💬',
     desc:'Quote box with header label, italic quote text, and attribution',
-    def:{ header:'A WORD FROM ME', quote:'Your quote or motto goes here.', attribution:'Your Username', accent:'#c9a84c', bg:'#0a0e14', textColor:'#e8f4f8' }
+    def:{ header:'A WORD FROM ME', quote:'Your quote or motto goes here.', attribution:'Your Username', accent:'#c9a84c', bg:'#0a0e14', textColor:'#e8f4f8', quoteSize:'15', quoteBold:false, quoteItalic:true }
   },
   text: {
     label:'Text', icon:'¶',
@@ -536,6 +544,7 @@ function blockForm(b) {
       h += fi('Eyebrow / Header Label','eyebrow',b.id,b.eyebrow,'text','e.g. PRIVATE LEAGUE ORGANIZER');
       h += fi('Body Text','body',b.id,b.body,'textarea','Tell people who you are on Replay Poker...');
       h += fi('Footer Label','footer',b.id,b.footer,'text','e.g. SUBTITLE HERE');
+      h += textStyleBox(b,[{label:'Body',sf:'bodySize',bf:'bodyBold',itf:'bodyItalic',def:'15'}]);
       h += colorBox(b,['accent','bg','textColor']);
       break;
     case 'card':
@@ -545,10 +554,12 @@ function blockForm(b) {
       h += fi('Subtitle','subtitle',b.id,b.subtitle,'text','e.g. Subtitle or brief description');
       h += fi('Body Text','body',b.id,b.body,'textarea','Write your content here...');
       h += `<div class="row2">${fi('Footer Label','footerLabel',b.id,b.footerLabel,'text','e.g. Label:')}${fi('Footer Text','footerText',b.id,b.footerText,'text','e.g. Any date, time, or detail')}</div>`;
+      h += textStyleBox(b,[{label:'Title',sf:'titleSize',bf:'titleBold',itf:'titleItalic',def:'18'},{label:'Body',sf:'bodySize',bf:'bodyBold',itf:'bodyItalic',def:'15'}]);
       h += colorBox(b,['accent','bg','titleColor','textColor']);
       break;
     case 'divider':
       h += fi('Divider Text','text',b.id,b.text,'text','e.g. SECTION 2 OF 5');
+      h += textStyleBox(b,[{label:'Text',sf:'textSize',bf:'textBold',itf:'textItalic',def:'13'}]);
       h += colorBox(b,['accent','bg']);
       break;
     case 'avatar':
@@ -557,6 +568,7 @@ function blockForm(b) {
       h += fi('Eyebrow Label','eyebrow',b.id,b.eyebrow,'text','e.g. ABOUT ME');
       h += fi('Headline','headline',b.id,b.headline,'text','e.g. Grandfather — Craftsman — Poker Lifer');
       h += fi('Body Text','body',b.id,b.body,'textarea','Tell people about yourself...');
+      h += textStyleBox(b,[{label:'Headline',sf:'headlineSize',bf:'headlineBold',itf:'headlineItalic',def:'18'},{label:'Body',sf:'bodySize',bf:'bodyBold',itf:'bodyItalic',def:'15'}]);
       h += colorBox(b,['accent','headlineColor','textColor']);
       break;
     case 'image':
@@ -579,12 +591,14 @@ function blockForm(b) {
           <option value="right"${b.align==='right'?' selected':''}>Right</option>
         </select></div>`;
       h += fi('Caption (optional)','caption',b.id,b.caption,'text','e.g. Final table, October 2026');
+      h += textStyleBox(b,[{label:'Caption',sf:'captionSize',bf:'captionBold',itf:'captionItalic',def:'12'}]);
       h += colorBox(b,['accent','captionColor']);
       break;
     case 'quote':
       h += fi('Header Label','header',b.id,b.header,'text','e.g. A WORD OF ADVICE');
       h += fi('Quote Text','quote',b.id,b.quote,'textarea','Your quote or motto goes here...');
       h += fi('Attribution','attribution',b.id,b.attribution,'text','e.g. — YourUsername');
+      h += textStyleBox(b,[{label:'Quote',sf:'quoteSize',bf:'quoteBold',itf:'quoteItalic',def:'15'}]);
       h += colorBox(b,['accent','bg','textColor']);
       break;
     case 'text':
@@ -668,6 +682,21 @@ function colorBox(b, fields) {
         <div class="cs-btn" id="cs-${b.id}-${f}" style="background:${v}" onclick="openSwPicker(event,${b.id},'${f}')"></div>
         <input type="text" class="chex" value="${v}" id="ch-${b.id}-${f}" oninput="updCh(${b.id},'${f}',this.value)" maxlength="7" spellcheck="false">
       </div>
+    </div>`;
+  });
+  return h + `</div>`;
+}
+
+function textStyleBox(b, rows) {
+  const SZ = ['9','10','11','12','13','14','15','16','18','20','22','24','28','32'];
+  let h = `<div class="textstyle-box"><div class="colors-title">Text Style</div>`;
+  rows.forEach(r => {
+    const sv = b[r.sf] || r.def;
+    h += `<div class="ts-row">
+      <span class="ts-lbl">${r.label}</span>
+      <select class="fi ts-select" onchange="upd(${b.id},'${r.sf}',this.value)">${SZ.map(s=>`<option value="${s}"${sv==s?' selected':''}>${s}px</option>`).join('')}</select>
+      <label class="ts-check"><input type="checkbox"${b[r.bf]?' checked':''} onchange="upd(${b.id},'${r.bf}',this.checked)"> <b>B</b></label>
+      <label class="ts-check" style="font-style:italic"><input type="checkbox"${b[r.itf]?' checked':''} onchange="upd(${b.id},'${r.itf}',this.checked)"> <i>I</i></label>
     </div>`;
   });
   return h + `</div>`;
@@ -802,35 +831,41 @@ function htmlBlock(b) {
 function nl(s){ return String(s||'').replace(/\n/g,'<br>'); }
 
 function htmlBanner(b) {
+  const bsz = b.bodySize||'15', bfw = b.bodyBold?'bold':'normal', bfs = b.bodyItalic?'italic':'normal';
   return `<p style="font-size:9px;letter-spacing:3px;color:${b.accent};font-weight:bold;margin:0;padding:4px 8px 2px;border-top:2px solid ${b.accent};border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg};text-align:center;text-transform:uppercase">${b.eyebrow}</p>
-<p style="font-size:15px;line-height:1.6;color:${b.textColor};margin:0;padding:6px 10px 2px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg}">${nl(b.body)}</p>
+<p style="font-size:${bsz}px;line-height:1.6;color:${b.textColor};font-weight:${bfw};font-style:${bfs};margin:0;padding:6px 10px 2px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg}">${nl(b.body)}</p>
 <p style="font-size:9px;letter-spacing:3px;color:${b.accent};font-weight:bold;margin:0 0 10px;padding:3px 8px 4px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};border-bottom:2px solid ${b.accent};background:${b.bg};text-align:center;text-transform:uppercase">${b.footer}</p>`;
 }
 
 function htmlCard(b) {
+  const tsz = b.titleSize||'18', tfw = (b.titleBold==null||b.titleBold)?'bold':'normal', tfs = b.titleItalic?'italic':'normal';
+  const bsz = b.bodySize||'15',  bfw = b.bodyBold?'bold':'normal',                      bfs = b.bodyItalic?'italic':'normal';
   const imgRow = b.imageUrl
     ? `\n<p style="font-size:18px;font-weight:bold;color:${b.titleColor};margin:0;padding:8px 8px 2px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};border-bottom:2px solid ${b.accent};background:${b.bg};text-align:center"><img src="${b.imageUrl}" alt="${b.imageAlt||''}" style="width:200px;display:inline-block;border:0"></p>`
     : '';
   return `<p style="font-size:9px;letter-spacing:3px;color:${b.accent};font-weight:bold;margin:0;padding:4px 8px 2px;border-top:2px solid ${b.accent};border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg};text-transform:uppercase">${b.label}</p>${imgRow}
-<p style="font-size:18px;font-weight:bold;color:${b.titleColor};margin:0;padding:4px 8px 2px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg}">${b.title}</p>
+<p style="font-size:${tsz}px;font-weight:${tfw};font-style:${tfs};color:${b.titleColor};margin:0;padding:4px 8px 2px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg}">${b.title}</p>
 <p style="font-size:11px;letter-spacing:2px;color:${b.accent};margin:0;padding:2px 8px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg};text-transform:uppercase">${b.subtitle}</p>
-<p style="font-size:15px;line-height:1.6;color:${b.textColor};margin:0;padding:4px 8px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg}">${nl(b.body)}</p>
+<p style="font-size:${bsz}px;line-height:1.6;color:${b.textColor};font-weight:${bfw};font-style:${bfs};margin:0;padding:4px 8px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg}">${nl(b.body)}</p>
 <p style="font-size:14px;color:${b.accent};margin:0;padding:2px 8px 6px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};border-bottom:2px solid ${b.accent};background:${b.bg}"><strong>${b.footerLabel}</strong> <span style="color:${b.textColor}">${b.footerText}</span></p>`;
 }
 
 function htmlDivider(b) {
-  return `<p style="font-size:13px;color:${b.accent};font-weight:bold;margin:4px 0;padding:5px 12px;border-top:5px solid ${b.accent};border-bottom:5px solid ${b.accent};background:${b.bg};text-align:center;letter-spacing:3px;text-transform:uppercase">${b.text}</p>`;
+  const tsz = b.textSize||'13', tfw = (b.textBold==null||b.textBold)?'bold':'normal', tfs = b.textItalic?'italic':'normal';
+  return `<p style="font-size:${tsz}px;color:${b.accent};font-weight:${tfw};font-style:${tfs};margin:4px 0;padding:5px 12px;border-top:5px solid ${b.accent};border-bottom:5px solid ${b.accent};background:${b.bg};text-align:center;letter-spacing:3px;text-transform:uppercase">${b.text}</p>`;
 }
 
 function htmlAvatar(b) {
   const sz = parseInt(b.size)||110;
   const r = Math.round(sz/2);
+  const hsz = b.headlineSize||'18', hfw = (b.headlineBold==null||b.headlineBold)?'bold':'normal', hfs = b.headlineItalic?'italic':'normal';
+  const bsz = b.bodySize||'15',     bfw = b.bodyBold?'bold':'normal',                              bfs = b.bodyItalic?'italic':'normal';
   const img = b.imageUrl
     ? `<p style="text-align:center;margin:10px 0 4px;padding:0;line-height:normal"><img src="${b.imageUrl}" alt="${b.imageAlt||''}" style="display:inline-block;width:${sz}px;height:${sz}px;object-fit:cover;border-radius:${r}px;border:3px solid ${b.accent}"></p>\n`
     : '';
   return `${img}<p style="font-size:10px;letter-spacing:4px;color:${b.accent};font-weight:bold;margin:4px 0 2px;padding:0;text-align:center;text-transform:uppercase">${b.eyebrow}</p>
-<p style="font-size:18px;font-weight:bold;color:${b.headlineColor};margin:0 0 4px;padding:0;text-align:center">${b.headline}</p>
-<p style="font-size:15px;line-height:1.6;color:${b.textColor};text-align:center;margin:0 0 8px;padding:0">${nl(b.body)}</p>`;
+<p style="font-size:${hsz}px;font-weight:${hfw};font-style:${hfs};color:${b.headlineColor};margin:0 0 4px;padding:0;text-align:center">${b.headline}</p>
+<p style="font-size:${bsz}px;line-height:1.6;color:${b.textColor};font-weight:${bfw};font-style:${bfs};text-align:center;margin:0 0 8px;padding:0">${nl(b.body)}</p>`;
 }
 
 function htmlImage(b) {
@@ -843,13 +878,15 @@ function htmlImage(b) {
     const br = b.shape === 'circle' ? `${Math.round(sz/2)}px` : b.shape === 'square' ? '0' : '10px';
     styles = `display:inline-block;width:${sz}px;height:${sz}px;object-fit:cover;border-radius:${br};border:3px solid ${b.accent}`;
   }
-  const caption = b.caption ? `\n<p style="font-size:12px;color:${b.captionColor||'#aaaaaa'};text-align:${b.align||'center'};margin:2px 0 8px;font-style:italic">${b.caption}</p>` : '';
+  const csz = b.captionSize||'12', cfw = b.captionBold?'bold':'normal', cfs = (b.captionItalic==null||b.captionItalic)?'italic':'normal';
+  const caption = b.caption ? `\n<p style="font-size:${csz}px;color:${b.captionColor||'#aaaaaa'};text-align:${b.align||'center'};margin:2px 0 8px;font-weight:${cfw};font-style:${cfs}">${b.caption}</p>` : '';
   return `<p style="text-align:${b.align||'center'};margin:6px 0 2px;padding:0;line-height:normal"><img src="${b.imageUrl}" alt="${b.imageAlt||''}" style="${styles}"></p>${caption}`;
 }
 
 function htmlQuote(b) {
+  const qsz = b.quoteSize||'15', qfw = b.quoteBold?'bold':'normal', qfs = (b.quoteItalic==null||b.quoteItalic)?'italic':'normal';
   return `<p style="font-size:9px;letter-spacing:3px;color:${b.accent};font-weight:bold;margin:0;padding:4px 8px 2px;border-top:2px solid ${b.accent};border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg};text-align:center;text-transform:uppercase">${b.header}</p>
-<p style="font-size:15px;line-height:1.7;color:${b.textColor};margin:0;padding:6px 12px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg};font-style:italic;text-align:center">"${nl(b.quote)}"</p>
+<p style="font-size:${qsz}px;line-height:1.7;color:${b.textColor};font-weight:${qfw};font-style:${qfs};margin:0;padding:6px 12px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};background:${b.bg};text-align:center">"${nl(b.quote)}"</p>
 <p style="font-size:14px;color:${b.accent};font-weight:bold;margin:0 0 10px;padding:2px 8px 6px;border-left:2px solid ${b.accent};border-right:2px solid ${b.accent};border-bottom:2px solid ${b.accent};background:${b.bg};text-align:center">${b.attribution}</p>`;
 }
 
